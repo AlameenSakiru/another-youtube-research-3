@@ -4,6 +4,8 @@ A YouTube channel ("Real Earth. One change. Press play.") and the studio that ma
 
 **Goal:** 1,000 subscribers and 4,000 watch hours, with the application in before 31 January 2027. From 1 February the hours double. Never promise it: about 1 in 100 steady uploaders gets 1,000 subscribers in 14 days, and no approval within 14 days was ever found. Facts and sources are in `reports/`.
 
+**Status, 22 December 2026: the niche is being chosen. Do not build or render any video until the owner has picked one.** Read `reports/Best niche for 14 days.md` first. It found that long underdog survival stories (25 to 45 minutes, about one a day, no Shorts) beat every other niche on the owner's goal of getting the numbers within 14 days, and that simulations, map videos, 12-minute videos and Shorts do poorly on it. The zombie video is a little over half rendered in `.cache/` and is paused, and so is the blackout simulation.
+
 ## Commands
 
 ```bash
@@ -56,6 +58,8 @@ bash episodes/001-zombie-outbreak/build_data.sh                     # map layers
 
 ## Things that went wrong before
 
+- When the owner says something can wait, ask or stop. "We can look into this later" meant the video, not the question.
+- Small samples flipped the answer three times in one day (countries, weather, what-if cartoons). Compare niches on the same test, count the failures, and check a finding on channels it did not come from.
 - A placeholder line starting with `@` keeps a scene out of the render until it is filled in.
 - After changing a scene's code or lines, delete its old `seg_<scene>_*.mp4` files. After changing `stage.py` or `basemap.py`, delete all of them.
 - Do not leave `studio/episode.py` broken for even a moment while a render runs: each worker imports it. Write a new file, compile it, then move it into place.
