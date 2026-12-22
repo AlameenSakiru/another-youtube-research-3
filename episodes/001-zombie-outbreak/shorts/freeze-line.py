@@ -11,8 +11,8 @@ def draw(S):
     cam = fly(t, (0, A), (S.s(3), B), (S.e(4), dict(B, w=2700, y=1600)), (S.T, dict(A, y=1700, w=2650, turn=-4))); im = s.frame(cam, day=day, t=t, winter=1, line=1.25 * ln, gold=1.35, red=1.12, border=.22, bloom=.7, vignette=.7); u = Ui(im)
     head(u, ["ZOMBIES CAN'T", "CROSS THIS LINE"], a=1 - S.on(1, -.15, .25), cols=["#FFFFFF", "#8FD3FF"]); day_tag(u, R, day, S.on(1, 0, .3))
     a = S.at(4, "ninety", .25) * (1 - S.on(5, -.1, .3)); b = S.at(4, "hundred", .25) * (1 - S.on(5, -.1, .3))
-    if a: x, y, _ = s.to_screen(1050, 950); u.text(x, y, "94.6M", 104, "#FFFFFF", "black", "c", a, .95, -2); u.text(x, y + 44, "ZOMBIES", 30, "#FFC9BE", "text", "c", a, .95, 4)
-    if b: x, y, _ = s.to_screen(760, 2330); u.text(x, y, "132M", 104, "#FFFFFF", "black", "c", b, .95, -2); u.text(x, y + 44, "PEOPLE", 30, "#BFE4FF", "text", "c", b, .95, 4)
+    if a: x, y, _ = s.to_screen(1050, 950); u.text(x, y, "94.6M", 104, "#FFFFFF", "black", "c", a, .95, -2); u.text(x, y + 44, "ZOMBIES", 30, "#FFFFFF", "text", "c", a, 1.0, 4)
+    if b: x, y, _ = s.to_screen(760, 2330); u.text(x, y, "132M", 104, "#FFFFFF", "black", "c", b, .95, -2); u.text(x, y + 44, "PEOPLE", 30, "#FFFFFF", "text", "c", b, 1.0, 4)
     captions(u, S, 1400); return u
 
 

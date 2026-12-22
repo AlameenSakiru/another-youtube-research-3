@@ -47,25 +47,29 @@ def load(ep):
 
 def _say(a):
     import voice, align
-    x, sr = voice.line(*a); t = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", a[2])).strip(); return len(x) / sr, align.words(t, x, sr)
+    r = voice.line(*a)
+    if r is None: return len(a[2]) / 15.5, None                      # draft: not recorded yet, so guess the length
+    x, sr = r; t = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", a[2])).strip(); return len(x) / sr, align.words(t, x, sr)
 
 
-def build_voice(m, workers=4):
-    """Synthesise every line, lay them on a timeline and write timeline.json + narration.wav."""
+def build_voice(m, workers=None, draft=False):
+    """Synthesise every line, lay them on a timeline and write timeline.json + narration.wav. draft: only use lines that are already recorded."""
     from concurrent.futures import ProcessPoolExecutor
     import voice, soundfile as sf
-    from scipy.signal import resample_poly
-    jobs = [(m.DIR, f"{s.id}_{i:02d}", l, s.speed) for s in m.SCENES for i, l in enumerate(s.lines)]
+    from scipy.signal import resample_poly; workers = workers or int(os.environ.get("WORKERS", os.cpu_count()))
+    jobs = [(m.DIR, f"{s.id}_{i:02d}", l, s.speed, draft) for s in m.SCENES for i, l in enumerate(s.lines)]
     with ProcessPoolExecutor(workers) as ex: D = dict(zip([j[1] for j in jobs], ex.map(_say, jobs)))
     t, tl = 0.0, []
     for s in m.SCENES:
         c = s.pre; L = []
         for i, l in enumerate(s.lines): d = D[f"{s.id}_{i:02d}"][0]; L.append((round(c, 3), round(c + d, 3))); c += d + (s.gap + s.gaps.get(i, 0) if i < len(s.lines) - 1 else 0)
-        n = max(1, int(math.ceil(max(c + s.post, s.min) * m.FPS))); tl.append(dict(id=s.id, start=round(t, 4), dur=n / m.FPS, frames=n, lines=L, words={str(i): D[f"{s.id}_{i:02d}"][1] for i in range(len(s.lines)) if D[f"{s.id}_{i:02d}"][1]})); t += n / m.FPS
+        n = max(1, int(math.ceil(max(c + s.post, s.min) * m.FPS))); tl.append(dict(id=s.id, start=round(t, 4), dur=n / m.FPS, frames=n, lines=L, ready=all(D[f"{s.id}_{i:02d}"][1] is not None and not l.startswith("@") for i, l in enumerate(s.lines)), words={str(i): D[f"{s.id}_{i:02d}"][1] for i in range(len(s.lines)) if D[f"{s.id}_{i:02d}"][1]})); t += n / m.FPS
     v = np.zeros(int(t * SR) + SR, np.float32)
     for s, q in zip(m.SCENES, tl):
         for i, l in enumerate(s.lines):
-            x, sr = voice.line(m.DIR, f"{s.id}_{i:02d}", l, s.speed); x = resample_poly(x, SR // 1000, sr // 1000); a = int((q["start"] + q["lines"][i][0]) * SR); v[a:a + len(x)] += x[:len(v) - a]
+            r = voice.line(m.DIR, f"{s.id}_{i:02d}", l, s.speed, draft)
+            if r is None: continue
+            x, sr = r; x = resample_poly(x, SR // 1000, sr // 1000); a = int((q["start"] + q["lines"][i][0]) * SR); v[a:a + len(x)] += x[:len(v) - a]
     sf.write(os.path.join(m.BUILD, "vo_raw.wav"), v, SR); voice.polish(os.path.join(m.BUILD, "vo_raw.wav"), os.path.join(m.BUILD, "vo.wav")); json.dump(tl, open(os.path.join(m.BUILD, "timeline.json"), "w"))
     words = sum(len(l.split()) for s in m.SCENES for l in s.lines); print(f"{len(jobs)} lines, {words} words, {t / 60:.1f} min ({words / t * 60:.0f} wpm), {sum(v[1] is None for v in D.values())} lines without word timing")
     return tl
@@ -79,11 +83,11 @@ def _cue(a):
     return score.cue(a[0], seed=a[1])
 
 
-def build_audio(m, workers=4):
+def build_audio(m, workers=None):
     """Narration + ducked score + effects, mastered to YouTube loudness (-14 LUFS)."""
     import score, soundfile as sf
     from concurrent.futures import ProcessPoolExecutor
-    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d; workers = workers or int(os.environ.get("WORKERS", os.cpu_count()))
     tl = timeline(m); ix = {q["id"]: q for q in tl}; T = tl[-1]["start"] + tl[-1]["dur"]; n = int(T * SR); vo, _ = sf.read(os.path.join(m.BUILD, "vo.wav"), dtype="float32"); vo = np.pad(vo, (0, max(0, n - len(vo))))[:n]
     mus = np.zeros((n, 2), np.float32); fx = np.zeros((n, 2), np.float32); jobs = []
     for k, c in enumerate(m.MUSIC):
@@ -156,11 +160,11 @@ def final(m, out, crf=None, vcodec="x264"):
 
 if __name__ == "__main__":
     m = load(sys.argv[1]); cmd = sys.argv[2]
-    if cmd == "voice": build_voice(m)
+    if cmd == "voice": build_voice(m, draft=sys.argv[-1] == "draft")
     elif cmd == "audio": build_audio(m)
     elif cmd == "still": print(still(m, float(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else os.path.join(m.BUILD, "still.jpg")))
     elif cmd == "work":                                                  # one render worker: takes the next unfinished chunk until none are left (optionally only some scenes)
-        only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] != "all" else None; C = [c for c in chunks(m) if not only or m.SCENES[c[0]].id in only]
+        only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] != "all" else None; tl = timeline(m); C = [c for c in chunks(m) if (not only or m.SCENES[c[0]].id in only) and tl[c[0]].get("ready", True)]
         for j, (k, a, b) in enumerate(C):
             f = seg(m, k, a); lock = f + ".lock"
             if os.path.exists(f): continue

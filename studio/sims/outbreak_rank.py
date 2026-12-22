@@ -13,10 +13,13 @@ def main(out=None):
     S = usa.states(); n = len(rows); big = np.array([r["collapse"] is not None for r in rows]); end = np.array([r["end"] for r in rows]); doy = np.array([r["doy"] for r in rows])
     R = dict(runs=n, took_off=int(big.sum()), fizzled=int((~big).sum()), never_alarm=int(sum(r["alarm"] is None for r in rows)), median_alive=float(np.median(end[big])), p10=float(np.percentile(end[big], 10)), p90=float(np.percentile(end[big], 90)),
              best=float(end[big].max()), worst=float(end[big].min()), fizz_alive=float(np.median(end[~big])), fizz_min=float(end[~big].min()))
+    win, summ = (doy < 60) | (doy >= 305), (doy >= 152) & (doy < 244)                       # November to February, June to August
     E = np.minimum(1, np.array([r["state_end"] for r in rows]) / np.maximum(s0, 1)); fell = np.array([r["fell"] for r in rows]); st = []
     for i, (code, name, _) in enumerate(S):
         if code == "DC": continue
-        e = E[big, i + 1]; f = fell[big, i + 1]; st.append(dict(code=code, name=name, odds=float(e.mean()), holds=float((e >= .5).mean()), falls=float(np.isfinite(f).mean()), day=float(np.nanmedian(f)) if np.isfinite(f).any() else None, pop=float(s0[i + 1])))
+        e = E[big, i + 1]; f = fell[big, i + 1]; w = win[big]; m = summ[big]
+        st.append(dict(code=code, name=name, odds=float(e.mean()), holds=float((e >= .5).mean()), falls=float(np.isfinite(f).mean()), day=float(np.nanmedian(f)) if np.isfinite(f).any() else None, pop=float(s0[i + 1]),
+                       hist=np.histogram(e, bins=10, range=(0, 1.0001))[0].tolist(), most=float((e >= .9).mean()), few=float((e < .1).mean()), winter=float(e[w].mean()), summer=float(e[m].mean())))      # hist: outbreaks by share alive, ten bins
     st.sort(key=lambda q: -q["odds"]); R["states"] = [dict(q, rank=k + 1) for k, q in enumerate(st)]
     mon = np.minimum(11, (doy / 30.42).astype(int)); R["months"] = [dict(month=MON[m], n=int((big & (mon == m)).sum()), median=float(np.median(end[big & (mon == m)])) if (big & (mon == m)).any() else None) for m in range(12)]
     R["dots"] = [[int(r["doy"]), round(r["end"] / 1e6, 2), int(r["collapse"] is not None)] for r in rows]

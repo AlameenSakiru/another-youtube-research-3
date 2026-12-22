@@ -43,6 +43,8 @@ Made by `check_facts.py`. The zombies are fiction; the map data is real.
 | thaw | Cleveland falls within a week of day 60 | 62 |
 | thaw | Omaha falls within a week of day 60 | 66 |
 | thaw | Minneapolis peaks at 1,400 zombies | 1442 |
+| thaw | Minneapolis: zombies cannot move or bite up to day 60 (activity 0 to 1) | 0 |
+| thaw | so the 1,400 rode in with refugees: share of the peak already there on day 60 | 0.9202 |
 | thaw | no zombies in Minneapolis by May (day 120) | 0 |
 | thaw | seven weeks since the alarm at day 60 | 7 |
 | thaw | line moves about 15 miles a day from day 60 until it leaves the US (day 98, at 95 W) | 15.62 |

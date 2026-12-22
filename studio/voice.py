@@ -34,10 +34,14 @@ def trim(a, sr, pad=.03, thr=.004):
     return a[max(0, k[0] - int(pad * sr)):k[-1] + int(pad * 2.2 * sr)]
 
 
-def synth(text, speed=1.0):
-    """One line -> mono float32 at 24 kHz, silence trimmed."""
-    s = spoken(text); h = hashlib.md5(f"{s}|{speed}|{sorted(BLEND.items())}|v3".encode()).hexdigest()[:16]; p = os.path.join(CACHE, h + ".wav")
+def path(text, speed): return os.path.join(CACHE, hashlib.md5(f"{spoken(text)}|{speed}|{sorted(BLEND.items())}|v3".encode()).hexdigest()[:16] + ".wav")
+
+
+def synth(text, speed=1.0, only_cached=False):
+    """One line -> mono float32 at 24 kHz, silence trimmed. only_cached: None instead of recording it now."""
+    s = spoken(text); p = path(text, speed)
     if not os.path.exists(p):
+        if only_cached: return None
         k = _model(); v = sum(w * k.get_voice_style(n) for n, w in BLEND.items()).astype(np.float32)
         a, sr = k.create(s, voice=v, speed=speed, lang="en-us"); sf.write(p + ".tmp.wav", trim(a, sr), sr); os.replace(p + ".tmp.wav", p)
     return sf.read(p, dtype="float32")
@@ -56,12 +60,14 @@ def own(ep, lid):
 PACE, CAP = .93, 16.8                                             # base speed, and the most characters per second any line may reach
 
 
-def line(ep, lid, text, speed=1.0):
+def line(ep, lid, text, speed=1.0, only_cached=False):
     """The creator's recording, or the built-in voice at a calm, even pace (short sentences tend to come out rushed)."""
     r = own(ep, lid)
     if r: return r
-    sp = round(PACE * speed, 2); a, sr = synth(text, sp); n = len(spoken(text)); rate = n / max(.2, len(a) / sr - .1)
-    return synth(text, max(.76, round(sp * CAP * speed / rate, 2))) if n > 14 and rate > CAP * speed * 1.02 else (a, sr)
+    sp = round(PACE * speed, 2); r = synth(text, sp, only_cached)
+    if r is None: return None
+    a, sr = r; n = len(spoken(text)); rate = n / max(.2, len(a) / sr - .1)
+    return synth(text, max(.76, round(sp * CAP * speed / rate, 2)), only_cached) if n > 14 and rate > CAP * speed * 1.02 else (a, sr)
 
 
 def polish(inp, out):

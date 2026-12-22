@@ -175,7 +175,9 @@ def d_atlanta(S):
 def d_fall(S):
     t = S.t; s = st(run=R); day = along(t, (0, 26), (S.e(0) + .1, 29.6), (S.w(1, "thirty-one"), 31), (S.w(1, "thirty-three"), 33), (S.w(1, "thirty-four"), 34), (S.w(1, "thirty-five") + .2, 35.4), (S.s(2) + .2, 36), (S.s(3), 38), (S.w(3, "forty") + .1, 40), (S.w(4, "fifty-one") + .3, 51), (S.T, 51.4))
     cam = fly(t, (0, dict(x=500, y=1350, w=3500, tilt=40, turn=-6)), (S.s(1), dict(x=0, y=1450, w=4300, tilt=36, turn=2)), (S.s(3), dict(USA)), (S.T, dict(USA, w=4950, tilt=25))); im = s.frame(cam, day=day, t=t, border=.25, winter=.45); u = Ui(im)
-    cities(u, s, R, day, BIG + [("Birmingham", -1), ("Las Vegas", 1), "New Orleans", ("Kansas City", -1), "St. Louis"], 1, 26); hud(u, R, day); insets(u, R, day, t, S.on(3, 0, .6))
+    k = S.on(3, 0, .6); west = ("Las Vegas", "Los Angeles")                                        # the Alaska and Hawaii boxes cover this corner
+    names = [n for n in BIG + [("Birmingham", -1), ("Las Vegas", 1), "New Orleans", ("Kansas City", -1), "St. Louis"] if (n if isinstance(n, str) else n[0]) != "Seattle"]                    # Seattle sits under the day counter
+    cities(u, s, R, day, [n for n in names if (n if isinstance(n, str) else n[0]) not in west], 1, 26); cities(u, s, R, day, [n for n in names if (n if isinstance(n, str) else n[0]) in west], 1 - k, 26); hud(u, R, day); insets(u, R, day, t, k)
     if S.on(2) > 0: u.title("1 in 10 gone", "Remember this. A clock just started.", S.at(2, "one", .25, nth=1) * (1 - S.on(3, -.2, .3)))
     return u
 
@@ -213,7 +215,7 @@ def centre(code): c = {c: q for c, _, q in usa.states()}[code].representative_po
 def statelab(u, s, code, lines, a, size=44):
     """Two-line label centred on a state."""
     if a <= .01: return
-    x, y, _ = s.to_screen(*centre(code)); u.text(x, y - 6, lines[0], size * .56, MUTE, "text", "c", a, .95, 3); u.text(x, y + size * .86, lines[1], size, INK, "black", "c", a, .95, tab=True)
+    x, y, _ = s.to_screen(*centre(code)); u.text(x, y - 6, lines[0], size * .56, INK, "text", "c", a, 1.0, 3); u.text(x, y + size * .86, lines[1], size, INK, "black", "c", a, .95, tab=True)
 
 
 def d_north(S):
@@ -225,7 +227,7 @@ def d_north(S):
 
 
 def d_thaw(S):
-    t = S.t; s = st(run=R); day = along(t, (0, 60), (S.s(1), 62), (S.e(1) + .3, 100), (S.s(2) - .05, 100), (S.s(2) + .7, 40), (S.e(2), 40.5), (S.w(3, "sixty") + .2, 60), (S.s(4) - .1, 60), (S.e(4), 66.5), (S.s(5) + 1, 60), (S.s(6), 60.4), (S.w(7, "may"), 120), (S.T, 120))
+    t = S.t; s = st(run=R); day = along(t, (0, 60), (S.s(1), 62), (S.e(1) + .3, 100), (S.s(2) - .05, 100), (S.s(2) + .7, 40), (S.e(2), 40.5), (S.w(3, "sixty") + .2, 60), (S.s(4) - .1, 60), (S.e(4), 66.5), (S.s(5) + .9, 40), (S.w(5, "fourteen") + .7, 62), (S.s(8), 63), (S.w(8, "may"), 120), (S.T, 120))
     ny = at_city(-73.95, 40.75, 420, 44, -8); msp = at_city(-93.26, 44.97, 560, 44, 0)
     cam = fly(t, (0, dict(USA, tilt=32, w=4700)), (S.s(2) - .2, dict(x=100, y=1950, w=4300, tilt=38, turn=4)), (S.s(2) + 1.1, ny), (S.e(3) + .1, dict(ny, w=330, turn=4)), (S.s(4) + .9, dict(x=200, y=2000, w=3900, tilt=38, turn=0)), (S.e(4), dict(x=100, y=2000, w=3700, tilt=38, turn=2)), (S.s(5) + 1.2, msp), (S.T, dict(msp, w=700, turn=12)))
     im = s.frame(cam, day=day, t=t, winter=1, line=.95, border=.28, gold=lerp(1, .85, ramp(cam["w"], 900, 400))); u = Ui(im); hud(u, R, day, 1); a = S.on(2, .5, .4) * (1 - S.on(4, -.2, .4))
@@ -235,7 +237,9 @@ def d_thaw(S):
     for n, w in (("Salt Lake City", "salt"), ("Cleveland", "cleveland"), ("Omaha", "omaha")):
         x, y, _ = s.to_screen(*ll(*lonlat(R, n))); q = S.at(4, w, .2); u.label(x, y, n, b * max(.35, q), 34, dot=RED if q > .5 else GOLD, strike=q)
     c = S.on(5, .7, .4)
-    if c: L = log(R); z = float(np.interp(day, np.arange(len(L["city"])), L["city"][:, L["ix"]["Minneapolis"], 1])); x, y, _ = s.to_screen(*ll(-93.26, 44.97)); u.label(x, y, "Minneapolis", c, 38, dot=GOLD); u.shade(0, 1080, 0, 640, .8 * c, 0); u.text(64, 930, f"{int(z):,}", 150, INK, "black", a=c, tab=True); u.text(64, 990, "zombies in Minneapolis", 38, MUTE, "semi", a=c)
+    if c:                                                                # they ride in with refugees while it is still far below freezing, then thaw into a city that has learned to fight
+        L = log(R); z = float(np.interp(day, np.arange(len(L["city"])), L["city"][:, L["ix"]["Minneapolis"], 1])); traffic(u, s, np.array([250., 1350.]), 1500, t, .06, 2600, a=.9 * c * (1 - S.on(8, 0, .6)), speed=26, size=4.2)
+        ice = S.at(6, "frozen", .3) * (1 - S.on(8, 0, .4)); x, y, _ = s.to_screen(*ll(-93.26, 44.97)); u.label(x, y, "Minneapolis", c, 38, dot=GOLD); u.shade(0, 1080, 0, 640, .8 * c, 0); u.text(64, 930, f"{int(z):,}", 150, ICE if ice > .5 else INK, "black", a=c, tab=True); u.text(64, 990, "zombies in Minneapolis" + (", all frozen" if ice > .5 else ""), 38, MUTE, "semi", a=c)
     return u
 
 
@@ -282,7 +286,7 @@ def d_july(S):
         for i, (s, _) in enumerate(Q):
             run = (R, J)[i]; ox = 964 * i; u.c.save(); u.c.translate(ox, 0); u.shade(0, 0, 0, 300, .7, 0); u.shade(0, 1080, 0, 780, .8, 0); u.text(48, 84, ("STARTED JAN 1", "STARTED JUL 4")[i], 26, (ICE, GOLD)[i], "text", a=max(sp, float(i == 0)), track=3); u.text(48, 150, f"Day {int(day)}", 64, INK, "black", a=1, tab=True)
             W0 = u.W; u.W = 956; cities(u, s, run, day, [("Boston", -1), "Denver", "Minneapolis", "Chicago", ("New York", -1), "Atlanta", "Dallas", ("Miami", -1), ("Washington, D.C.", -1), "Nashville", "Kansas City", "Fargo"], 1, 26); u.W = W0
-            a_, z_ = stat(run, "alive", day), stat(run, "zombies", day); u.text(48, 980, mill(a_), 74, INK, "black", tab=True); u.text(48, 1024, "ALIVE", 22, MUTE, "text", track=3); u.text(430, 980, mill(z_), 74, INK, "black", tab=True); u.text(430, 1024, "ZOMBIES", 22, MUTE, "text", track=3); u.dot(48 + 92, 1016, 6, GOLD); u.dot(430 + 122, 1016, 6, RED); u.c.restore()
+            a_, z_ = stat(run, "alive", day), stat(run, "zombies", day); u.text(48, 980, mill(a_), 74, INK, "black", tab=True); u.text(48, 1024, "ALIVE", 22, MUTE, "text", track=3); u.text(430, 980, mill(z_), 74, INK, "black", tab=True); u.text(430, 1024, "ZOMBIES", 22, MUTE, "text", track=3); u.dot(48 + u.width("ALIVE", 22, "text", 3) + 18, 1016, 6, GOLD); u.dot(430 + u.width("ZOMBIES", 22, "text", 3) + 18, 1016, 6, RED); u.c.restore()
         if sp < 1: u.c.drawRect(skia.Rect.MakeXYWH(964, 0, 956, 1080), u.p("#05080D", (1 - sp)))
     if S.on(5) > 0 and t < S.s(6): u.text(964 + 478, 560, "NO LINE", 96, INK, "black", "c", S.on(5, 0, .25) * (1 - S.on(6, -.3, .3)), .95)
     if t < S.s(3): d = S.at(2, "fourth", .3); u.fade(.0); u.text(960, 560, "JANUARY 1", 130, INK, "black", "c", S.on(1, .5, .4) * (1 - d) * (1 - S.on(3, -.4, .3))); u.text(960, 560, "JULY 4", 130, GOLD, "black", "c", d * (1 - S.on(3, -.4, .3)))
@@ -323,7 +327,7 @@ def d_thousand(S):
 def d_learn(S):
     t = S.t; day = along(t, (0, 0), (S.s(4), 0), (S.e(4), 20), (S.s(6) - .1, 46), (S.w(6, "seventy-four") + .2, 74), (S.e(6), 75), (S.w(7, "later") - .1, 364), (S.T, 364)); s = st("jul", run=JF); im = s.frame(fly(t, (0, dict(USA, w=5000)), (S.s(5), dict(x=300, y=1550, w=4400, tilt=34)), (S.T, dict(USA, w=5100, tilt=24))), day=day, t=t, border=.25, dim=lerp(.5, 1, S.on(4, -.2, .5))); u = Ui(im); a = 1 - S.on(4, -.3, .4)
     if a > 0: k = S.at(2, "twenty-five", .3); n = 45 - 20 * k; u.fade(.45 * a); u.text(960, 600, f"{n:.0f}", 330, INK if k < .5 else GOLD, "black", "c", a * S.at(1, "forty-five", .25), tab=True); u.text(960, 690, "DAYS TO LEARN", 34, MUTE, "text", "c", a * S.at(1, "forty-five", .25), track=6)
-    if S.on(4) > 0: hud(u, JF, day, S.on(4, 0, .4)); cities(u, s, JF, day, ["Atlanta", "Birmingham", "Charlotte", "Boston", "New York", "Chicago", "Dallas", "Los Angeles", "Denver", "Seattle", "Minneapolis", "Miami"], S.on(4, 0, .4) * (1 - S.on(7, 0, .4)), 26)
+    if S.on(4) > 0: hud(u, JF, day, S.on(4, 0, .4)); cities(u, s, JF, day, ["Atlanta", ("Birmingham", -1), "Charlotte", "Boston", "New York", "Chicago", "Dallas", "Los Angeles", "Denver", "Minneapolis", "Miami"], S.on(4, 0, .4) * (1 - S.on(7, 0, .4)), 26)
     if S.on(6) > 0: u.title("Trucks running: day 74", "food would have run out: day 75", S.at(6, "seventy-four", .3) * (1 - S.on(7, -.2, .3)))
     if S.on(7) > 0: v = 298.6 * out(ramp(t, S.w(7, "two") - .2, S.w(7, "million"))); u.title(f"{v:.1f}M alive", "it was 5.1M", S.at(7, "two", .3) * (1 - S.on(8, 0, .3)))
     return u
@@ -359,8 +363,8 @@ SCENES = [
     Scene("line", ["But look at the top of the map.", "Go back to day thirty. Infected passengers started landing in Minneapolis three weeks ago.", "So how many zombies does Minneapolis have?", "One.", "Because the average January day in Minneapolis is about fifteen degrees.", "They got off the plane, they turned, and they froze.", "That's what this line is. It's where America freezes.", "South of it, ninety-five million zombies. North of it, a hundred and thirty-two million people."],
           d_line, gaps={0: .3, 2: .5, 3: 1.1, 5: .6, 6: .4}, post=1.2, fx=[(1, 0, "whoosh:1.4", -4), (3, 0, "hit", -5), (5, 2.2, "freeze", 0), (6, .3, "boom", -8)]),
     Scene("north", ["So everyone who can does the obvious thing. They go north.", "By day sixty, Wyoming has gone from under six hundred thousand people to more than two million.", "Montana has almost tripled.", "And if this was a movie, this is where the credits roll. Winter saves America.", "Except, winter ends."], d_north, gaps={2: .5, 3: .7}, post=.9, fx=[(1, -.2, "whoosh", -6), (4, .7, "boom", -6)]),
-    Scene("thaw", ["March. The line is on the move.", "About fifteen miles a day, all the way to Canada.", "On day forty, New York City still had ninety-seven percent of its people.", "By day sixty, it has five percent.", "Salt Lake City. Cleveland. Omaha. All gone within a week of that.", "Then the thaw reaches Minneapolis. And that one zombie becomes fourteen hundred.", "But it's been seven weeks since the alarm. And remember rule four.", "By now, people know what they're doing. Fourteen hundred is as bad as it ever gets. By May, there are none.", "The cold didn't save Minneapolis. It bought Minneapolis time."],
-          d_thaw, gaps={1: .5, 2: .3, 3: 1.0, 4: .4, 7: .5}, post=.9, fx=[(2, -.3, "whoosh", -6), (3, 1.0, "boom", -5), (4, 0, "hit", -8), (5, -.1, "whoosh", -6)]),
+    Scene("thaw", ["March. The line is on the move.", "About fifteen miles a day, all the way to Canada.", "On day forty, New York City still had ninety-seven percent of its people.", "By day sixty, it has five percent.", "Salt Lake City. Cleveland. Omaha. All gone within a week of that.", "And Minneapolis? That one zombie has company now. Fourteen hundred of them. They came in with everyone who ran north.", "Right now, they're frozen. But the thaw is coming.", "The thing is, it's been seven weeks since the alarm. And remember rule four.", "By now, people know what they're doing. Fourteen hundred is as bad as it ever gets. By May, there are none.", "The cold didn't save Minneapolis. It bought Minneapolis time."],
+          d_thaw, gaps={1: .5, 2: .3, 3: 1.0, 4: .4, 5: .3, 6: .3, 8: .5}, post=.9, fx=[(2, -.3, "whoosh", -6), (3, 1.0, "boom", -5), (4, 0, "hit", -8), (5, -.1, "whoosh", -6), (6, .7, "freeze", -5)]),
     Scene("hunger", ["Which brings me to Boston.", "Boston beats the zombies too. By day two hundred, there are none left in the city.", "And four out of five people are gone anyway.", "Rule seven. When one American in ten is gone, the trucks stop coming.", "That was day thirty-one. There's about a month of food in the stores and the cupboards. After that, you eat what grows near you.", "And this is where it grows.", "Sixty million Americans survive the zombies, and then starve."], d_hunger, gaps={1: .4, 2: 1.0, 3: .4, 5: .9}, post=1.3, fx=[(0, 0, "whoosh", -8), (3, .1, "hit", -3), (6, 1.4, "boom", -7)]),
     Scene("year", ["One year later.", "Sixty-nine million people are alive. One in five.", "Wyoming has more than four times the people it started with.", "And seventeen states have fewer than ten. Not ten percent. Ten people.", "Almost everyone left in California is on one island. Catalina.", "In New Jersey, they're on Long Beach Island. In Florida, the Keys.", "It turns out the best wall is water."], d_year, gaps={0: .4, 1: .5, 3: .7, 4: .4, 5: .5}, post=1.0, fx=[(0, 0, "boom", -9), (2, -.1, "whoosh", -8), (4, .4, "whoosh:1.6", -7), (5, .3, "whoosh:1.4", -8)]),
     Scene("july", ["Now, watch what happens when I change one number.", "Not the virus. Not the city. Just the date.", "January first, becomes the fourth of July.", "For the first month, you can barely tell them apart.", "Then Boston falls. Then Denver. Minneapolis. Chicago. New York.", "There is no line.", "By day sixty, there are fifteen zombies for every living person.", "One year later, five million people are left. And about half of them are in North Dakota."], d_july, gaps={2: .6, 3: .3, 4: .4, 5: .6, 6: .4}, post=1.4, fx=[(2, 1.3, "hit", -3), (4, .3, "hit", -8), (5, 0, "boom", -3)]),

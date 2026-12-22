@@ -54,7 +54,7 @@ def build(region="l48"):
     grey = img.mean(-1, keepdims=True); img = img * us + (grey * .5 + img * .5) * .42 * (1 - us) * a + sea * (1 - us) * (1 - a) * 1.0 + 0 * img
     img = np.clip(img, 0, 1) ** (1 / 1.12)
     cv2.imwrite(f"{d}/color.png", (img[..., ::-1] * 255 + np.random.default_rng(0).random(img.shape) - .5).clip(0, 255).astype(np.uint8))
-    np.save(f"{d}/elev.npy", z.astype(np.float32)); cv2.imwrite(f"{d}/state.png", st)
+    np.save(f"{d}/elev.npy", z.astype(np.float32)); cv2.imwrite(f"{d}/state.png", usa_states_fine(W, H, region, True))
     L, l = lights(crs, EXT, PX, W, H); L[st == 0] = 0; l[st == 0] = 0; np.save(f"{d}/people.npy", L); cv2.imwrite(f"{d}/lights.png", (l * 65535).astype(np.uint16))
     # border lines, 2x supersampled, stopping at the Great Lakes
     b2 = np.zeros((H * 2, W * 2), np.uint8)
@@ -80,12 +80,16 @@ def shapes(layer, region="l48"):
         if dict(zip(f, s.record))["adm0_a3"] == "USA" and _in(region, g.bounds): yield g if region != "ak" else g.intersection(__import__("shapely").box(-180, 50, -120, 75))
 
 
-def usa_states_fine(W, H, region="l48"):
-    from rasterio.features import rasterize
-    from rasterio.transform import from_bounds
-    import shapely
+def usa_states_fine(W, H, region="l48", cut_lakes=False):
+    """State id (1..51) for every pixel. cut_lakes: leave the Great Lakes out, so an outlined state has the shape people know."""
+    import shapely, shapefile
     sh = [(usa.project(g if region != "ak" else g.intersection(shapely.box(-180, 50, -120, 75)), usa.REG[region]["crs"]), i + 1) for i, (_, _, g) in enumerate(usa.states()) if _in(region, g.bounds)]
-    return rasterize(sh, (H, W), transform=from_bounds(*REG[region][0], W, H), fill=0, dtype="uint8")
+    a = rasterize(sh, (H, W), transform=from_bounds(*REG[region][0], W, H), fill=0, dtype="uint8")
+    if cut_lakes and region == "l48":
+        r = shapefile.Reader(geo.natural_earth("lakes", kind="physical")); big = ("Lake Superior", "Lake Michigan", "Lake Huron", "Lake Erie", "Lake Ontario", "Lake Saint Clair", "Lake St. Clair")
+        L = [(usa.project(shapely.make_valid(shapely.geometry.shape(q.shape.__geo_interface__)), usa.REG[region]["crs"]), 1) for q in r.shapeRecords() if str(q.record.as_dict().get("name")) in big]
+        a[rasterize(L, (H, W), transform=from_bounds(*REG[region][0], W, H), fill=0, dtype="uint8") > 0] = 0
+    return a
 
 
 def sea(raw, img, ext, W, H, region="l48", tone=(.026, .058, .098)):
