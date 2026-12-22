@@ -22,7 +22,8 @@ def main(out=None):
                        hist=np.histogram(e, bins=10, range=(0, 1.0001))[0].tolist(), most=float((e >= .9).mean()), few=float((e < .1).mean()), winter=float(e[w].mean()), summer=float(e[m].mean())))      # hist: outbreaks by share alive, ten bins
     st.sort(key=lambda q: -q["odds"]); R["states"] = [dict(q, rank=k + 1) for k, q in enumerate(st)]
     mon = np.minimum(11, (doy / 30.42).astype(int)); R["months"] = [dict(month=MON[m], n=int((big & (mon == m)).sum()), median=float(np.median(end[big & (mon == m)])) if (big & (mon == m)).any() else None) for m in range(12)]
-    R["dots"] = [[int(r["doy"]), round(r["end"] / 1e6, 2), int(r["collapse"] is not None)] for r in rows]
+    late = lambda r: r["collapse"] is not None and (r["doy"] < 60 or r["doy"] >= 305) and r["alarm"] > 56 and r["z"][8] < 100      # began in winter and looked finished after eight weeks: no alarm, under 100 zombies, waiting for the thaw
+    R["dots"] = [[int(r["doy"]), round(r["end"] / 1e6, 2), 2 if late(r) else int(r["collapse"] is not None)] for r in rows]; R["frozen"] = int(sum(bool(late(r)) for r in rows)); R["frozen_most"] = float(max([r["z"][8] for r in rows if late(r)] or [0]))
     # towns: survival odds and how often a zombie ever got there (all runs, all three regions)
     import outbreak_hero as h, outbreak as o
     G = o.load(2); T = []
@@ -31,6 +32,8 @@ def main(out=None):
         if not (1 <= cx < W - 1 and 1 <= cy < H - 1): continue
         w = r["pop"][cy - 1:cy + 2, cx - 1:cx + 2]; alive = (acc[k][0][cy - 1:cy + 2, cx - 1:cx + 2] * w).sum() / max(w.sum(), 1) / n; seen = acc[k][1][cy - 1:cy + 2, cx - 1:cx + 2].max() / n; T.append(dict(name=nme, state=stn, lon=lo, lat=la, pop=pop, alive=float(alive), reached=float(seen)))
     T.sort(key=lambda q: (-q["alive"], q["reached"])); R["towns"] = T
+    lr = [r for f in sorted(glob.glob(os.path.join(geo.CACHE, "many", "learn25.*.pkl"))) for r in pickle.load(open(f, "rb"))["rows"]]; slow = {r["seed"]: r for r in rows}
+    R["pairs"] = [[round(slow[r["seed"]]["end"] / 1e6, 1), round(r["end"] / 1e6, 1)] for r in lr if slow[r["seed"]]["collapse"] is not None]; R["pairs_run"] = len(lr)      # the same outbreak with 45 and with 25 days to learn
     if out: json.dump(R, open(out, "w"))
     return R
 

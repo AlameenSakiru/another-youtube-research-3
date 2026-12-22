@@ -18,6 +18,7 @@ import geo
 KONTUR = "https://geodata-eu-central-1-kontur-public.s3.amazonaws.com/kontur_datasets/kontur_population_US_20231101.gpkg.gz"
 NORMALS = ("https://noaa-normals-pds.s3.amazonaws.com/normals-monthly/1991-2020/archive/"
            "us-climate-normals_1991-2020_v1.0.1_monthly_temperature_by-variable_c20230403.tar.gz")
+RAIN = NORMALS.replace("temperature", "precipitation").replace("c20230403", "c20230404")
 
 # name: crs, bounds in metres (x0, y0, x1, y1), sim cell size, lat/lon box for downloads (w, s, e, n; multiples of 3)
 REG = {
@@ -175,6 +176,28 @@ def temperature(name, elev):
     dist, idx = cKDTree(np.stack([x[k], y[k]], 1)).query(np.stack([gx.ravel(), gy.ravel()], 1), k=8)
     w = 1 / (dist + 8000) ** 2; w /= w.sum(1, keepdims=True)
     return ((sea[idx] * w[..., None]).sum(1).T.reshape(12, H, W) - 0.0060 * np.maximum(elev, 0)).astype(np.float32)
+
+
+def rain(name):
+    """Average rain and melted snow per month in mm, NOAA 1991-2020 normals, one grid per month."""
+    from scipy.spatial import cKDTree
+    p = os.path.join(geo.CACHE, "normals_rain.npz")
+    if not os.path.exists(p):
+        import pandas as pd
+        with tarfile.open(fetch(RAIN, "normals_rain.tar.gz")) as t:
+            v = pd.read_csv(t.extractfile("mly-prcp-normal-metric-30yr.csv"), usecols=["GHCN_ID", "month", "MLY-PRCP-NORMAL"])
+            inv = [(l[:11], float(l[12:20]), float(l[21:30])) for l in t.extractfile("mly_inventory_30yr.txt").read().decode("latin1").splitlines()]
+        v["r"] = pd.to_numeric(v["MLY-PRCP-NORMAL"], errors="coerce"); v = v[v.r >= 0]
+        T = v.pivot_table(index="GHCN_ID", columns="month", values="r").dropna()
+        j = T.join(pd.DataFrame(inv, columns=["id", "lat", "lon"]).drop_duplicates("id").set_index("id"), how="inner")
+        np.savez(p, R=j[list(range(1, 13))].values.astype(np.float32), ll=j[["lon", "lat"]].values)
+    d = np.load(p); crs, b, (W, H) = grid_of(name); c = REG[name]["cell"]
+    x, y = Transformer.from_crs(4326, crs, always_xy=True).transform(d["ll"][:, 0], d["ll"][:, 1])
+    k = np.isfinite(x) & (x > b[0] - 3e5) & (x < b[2] + 3e5) & (y > b[1] - 3e5) & (y < b[3] + 3e5)
+    gx, gy = np.meshgrid(b[0] + (np.arange(W) + .5) * c, b[3] - (np.arange(H) + .5) * c)
+    dist, idx = cKDTree(np.stack([x[k], y[k]], 1)).query(np.stack([gx.ravel(), gy.ravel()], 1), k=6)
+    w = 1 / (dist + 5000) ** 2; w /= w.sum(1, keepdims=True)
+    return (d["R"][k][idx] * w[..., None]).sum(1).T.reshape(12, H, W).astype(np.float32)
 
 
 def build(name):

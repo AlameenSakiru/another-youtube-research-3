@@ -75,3 +75,64 @@ Made by `check_facts.py`. The zombies are fiction; the map data is real.
 | learn | airports close late too | 14.25 |
 | learn | 25 days instead of 45 | 25 |
 | rules | two thirds of the way after 45 days | 0.6321 |
+| ranking | states are named in ranked order, no mismatch | 0 |
+| open | a thousand outbreaks | 1000 |
+| ranking | CT: almost nothing to eat (share the farms nearby can feed) | 0.018 |
+| ranking | NJ: almost nothing to eat (share the farms nearby can feed) | 0.045 |
+| ranking | FL: never freezes (freezing days) | 0.0 |
+| ranking | RI: farms nearby feed about 1 in 50 | 0.018 |
+| ranking | MA: farms nearby feed about 1 in 50 | 0.021 |
+| ranking | NH: January as cold as Wyoming (difference in F) | 0.8 |
+| ranking | NH: 111 freezing days | 110.5 |
+| ranking | NH: farms nearby feed 1 in 20 | 0.050 |
+| ranking | CA: 39 million people | 39.42 |
+| ranking | CA: never freezes where people live (freezing days) | 0.4 |
+| ranking | Catalina: outbreaks in which a zombie got there | 0 |
+| ranking | NY: 9 of 10 survivors upstate (north of 41.6 N) | 0.906 |
+| ranking | NV: 74% live around Las Vegas (60 km) | 0.740 |
+| ranking | WA: 8 of 10 survivors east of the mountains | 0.787 |
+| ranking | HI: falls in every outbreak | 1 |
+| ranking | ME: 120 freezing days | 120.3 |
+| ranking | ME: farms nearby feed 1 in 4 | 0.258 |
+| ranking | VT: best in New England (rank gap to the next) | 3 |
+| ranking | NM: card says 'winter 24%, summer 32%' (results [24, 32]) | 1 |
+| ranking | NM: does better without winter | 0.08 |
+| ranking | WI: card says 'winter 69%, summer 7%' (results [69, 7]) | 1 |
+| ranking | WI: seven in ten live in winter | 0.689 |
+| ranking | WI: one in fifteen in summer | 14.7 |
+| ranking | WI: just outside the top ten (rank) | 11 |
+| ranking | KS: when it falls, it falls around day 57 | 57.0 |
+| ranking | KS: about eight weeks | 8.1 |
+| ranking | IA: feeds itself 11 times over | 11.5 |
+| ranking | MN: 132 freezing days | 131.9 |
+| ranking | NE: 26 people per square mile | 26.11 |
+| ranking | WY: 6 people per square mile | 6.05 |
+| ranking | MT: 8 people per square mile | 7.81 |
+| ranking | ID: [42, 47] percent almost all live / almost all die (results 42, 47) | 1 |
+| ranking | AK: falls in 1 outbreak out of 100 | 0.0089 |
+| ranking | AK: loses about a third, typical outbreak | 0.371 |
+| ranking | AK: share of outbreaks where it loses 25-45% | 0.90 |
+| ranking | WY: falls in one outbreak out of three | 0.346 |
+| ranking | SD: 122 freezing days | 121.8 |
+| ranking | SD: almost four cattle per person (3.55 million, USDA January 2026) | 3.83 |
+| ranking | ND: 145 freezing days | 145.1 |
+| ranking | ND: feeds itself 44 times over | 44.1 |
+| ranking | MT: 123 freezing days | 123.3 |
+| ranking | MT: never falls in 9 of 10 | 0.892 |
+| thousand | ninety-nine die out | 99 |
+| thousand | no fizzled outbreak ever raised the alarm (extra alarms) | 0 |
+| thousand | not one zombie or bitten person is left in them | 0 |
+| thousand | twelve more began in winter and looked finished after eight weeks (no alarm), then became full outbreaks | 12 |
+| thousand | 'just a few zombies' (most in any of the twelve) | 47 |
+| thousand | then spring comes (share of the twelve whose alarm rang in March, April or May) | 0.92 |
+| thousand | worst month is March (0 = January) | 2 |
+| thousand | nine million left in March | 8.9 |
+| thousand | best month is December | 11 |
+| thousand | eighty-eight million in December | 88.3 |
+| thousand | almost ten times | 10.0 |
+| learn | two hundred outbreaks run again | 200 |
+| learn | the typical one was 37 million | 37.2 |
+| learn | and became 311 million | 311.4 |
+| learn | not one of the 200 got worse | 0 |
+| learn | 25 of the 200 die out both times | 25 |
+| learn | every pair is in the chart | 175 |

@@ -281,7 +281,7 @@ class World:
                 sa = np.bincount(st, sv, ns); fell[np.isnan(fell) & (sa < .5 * base_state)] = t
                 hist.append((t, sv.sum(), zv.sum(), sum(q.sum() for q in D), sum(q.sum() for q in K), A, sa, np.bincount(st, zv, ns)))
                 if not quiet and int(t) % 20 == 0: print(f"day {t:5.0f} alive {sv.sum()/1e6:6.1f}M  zombies {zv.sum()/1e6:7.3f}M  A {A:.2f}", flush=True)
-                if t > 60 and zv.sum() < 200 and hook is None and collapse is None: break
+                if t > 60 and zv.sum() + sum(e.sum() for e in E) < .5 and hook is None and collapse is None: break      # really over: nobody bitten, and no zombie left, not even a frozen one waiting for spring
             if hook: hook(t, S, E, Z, D, F, A)
         t_, s_, z_, d_, k_, a_, ss, zz = zip(*hist)
         return dict(day=np.array(t_), alive=np.array(s_), zombies=np.array(z_), dead=np.array(d_), killed=np.array(k_), A=np.array(a_), state_alive=np.array(ss), state_z=np.array(zz),

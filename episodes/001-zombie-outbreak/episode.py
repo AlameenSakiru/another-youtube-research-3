@@ -10,7 +10,7 @@ from ranking import RANK_SCENES, RANK_MUSIC, tint
 R, J, JF = "hero_jan", "hero_jul", "hero_julfast"
 META = dict(title="I Simulated 365 Days of a Zombie Apocalypse in All 50 States", seed=101, size=(1920, 1080), seg_crf=15,
             chapters=dict(open="One bite", layers="What's real, and the rules", zero="Day zero, Atlanta", fall="The South falls", line="The line they can't cross", thaw="Spring", hunger="What the zombies don't kill",
-                          july="Same outbreak, in July", thousand="1,000 outbreaks", rank_intro="All 50 states, ranked", top_WI="The top ten", learn="The one number that changes everything", end="Your state"))
+                          july="Same outbreak, in July", thousand="1,000 outbreaks", rank_intro="All 50 states, ranked", top_KS="The top ten", learn="The one number that changes everything", end="Your state"))
 EAST = dict(x=1000, y=1480, w=1750, tilt=54, turn=-16)
 USA = dict(US, tilt=27); LOW = dict(x=60, y=1560, w=3500, tilt=47, turn=5)
 ATL = (-84.40, 33.75)
@@ -317,21 +317,44 @@ def d_thousand(S):
     if t < S.s(2): n = int(1000 * out(ramp(t, S.w(1, "thousand") - .4, S.w(1, "times") + .2))); k = S.on(1, 0, .3) * a; u.shade(0, 1080, 0, 520, .92 * k, 0); u.text(64, 960, f"{max(1, n):,} outbreaks", 110, INK, "black", a=k, tab=True, track=-1); u.text(68, 1016, "random person, random day of the year", 34, MUTE, "semi", a=k)
     b = S.on(2, 0, .4)
     if b:
-        D = results(); mo = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(); f = plot(u, 210, 250, 1560, 610, (0, 365), (0, 350), [(15 + i * 30.42, m) for i, m in enumerate(mo)], ((0, "0"), (100, "100M"), (200, "200M"), (300, "300M")), b); u.text(210, 130, "People alive one year later", 50, INK, "black", a=b); u.text(210, 176, "Each dot is one outbreak, placed by the day it started", 28, MUTE, "semi", a=b); n = int(len(D["dots"]) * ease(ramp(t, S.s(2), S.e(2) + 1.2))); fz = S.on(3, 0, .4); P = np.array(D["dots"], float); xy = np.array([f(x, y) for x, y, _ in P]); big = P[:, 2] > 0
-        xy[~big, 1] += 11 * np.sin(np.arange((~big).sum()) * 2.4); m = np.arange(len(P)) < n; u.dots(xy[m & big], "#D08A1E", 9.5, b * .85 * lerp(1, .35, fz * (1 - S.on(4, -.1, .4)))); u.dots(xy[m & ~big], "#A9B4C0", 9.5, b * .8)
-        if fz: u.text(1770, f(0, 340)[1] - 36, f"{D['fizzled']} never took off", 34, INK, "bold", "r", fz)
-        k = S.on(4, 0, .8); Q = [f(15 + i * 30.42, q["median"] / 1e6) for i, q in enumerate(D["months"])]
-        if k: c = max(2, int(round(12 * k))); u.line(Q[:c], INK, 1, 5); [u.dot(*q, 8, INK, 1, ring=2) for q in Q[:c]]; hi, lo = max(range(12), key=lambda i: D["months"][i]["median"]), min(range(12), key=lambda i: D["months"][i]["median"]); [u.text(Q[i][0], Q[i][1] - 26, f"{D['months'][i]['median'] / 1e6:.0f}M", 38, INK, "black", "c", S.on(4, .8, .4)) for i in (hi, lo)]; u.text(*(lambda q: (q[0] + 0, q[1] + 56))(Q[6]), "typical outcome", 24, MUTE, "text", "c", S.on(4, .8, .4))
+        D = results(); mo = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(); f = plot(u, 210, 250, 1560, 610, (0, 365), (0, 350), [(15 + i * 30.42, m) for i, m in enumerate(mo)], ((0, "0"), (100, "100M"), (200, "200M"), (300, "300M")), b); u.text(210, 130, "People alive one year later", 50, INK, "black", a=b); u.text(210, 176, "Each dot is one outbreak, placed by the day it started", 28, MUTE, "semi", a=b); n = int(len(D["dots"]) * ease(ramp(t, S.s(2), S.e(2) + 1.2))); fz = S.on(3, 0, .4); P = np.array(D["dots"], float); xy = np.array([f(x, y) for x, y, _ in P]); big = P[:, 2] > 0; late = P[:, 2] == 2
+        up = xy.copy(); up[:, 1] = f(0, 340)[1] + 11 * np.sin(np.arange(len(P)) * 2.4); xy[~big, 1] = up[~big, 1]; fall = ease(ramp(t, S.w(4, "spring") + .1, S.w(4, "spring") + 1.3)) if t > S.s(4) else 0; xy[late] = up[late] + (xy[late] - up[late]) * fall      # the twelve sit with the finished ones until spring
+        m = np.arange(len(P)) < n; c12 = S.at(4, "twelve", .3); u.dots(xy[m & big & ~late], "#D08A1E", 9.5, b * .85 * lerp(1, .35, fz * (1 - S.on(5, -.1, .4)))); u.dots(xy[m & ~big], "#A9B4C0", 9.5, b * .8 * lerp(1, .35, c12)); u.dots(xy[m & late], "#A9B4C0" if c12 < .5 else "#3F95D3" if fall < .5 else "#D08A1E", 9.5 + 5 * c12 * (1 - S.on(5, 0, .4)), b * .95)
+        if fz: u.text(1770, f(0, 340)[1] - 36, f"{D['fizzled']} died out" if c12 < .5 else f"{D['frozen']} only looked finished", 34, INK, "bold", "r", fz * abs(1 - 2 * c12) * (1 - S.on(5, -.2, .3)))
+        k = S.on(5, 0, .8); Q = [f(15 + i * 30.42, q["median"] / 1e6) for i, q in enumerate(D["months"])]
+        if k: c = max(2, int(round(12 * k))); u.line(Q[:c], INK, 1, 5); [u.dot(*q, 8, INK, 1, ring=2) for q in Q[:c]]; hi, lo = max(range(12), key=lambda i: D["months"][i]["median"]), min(range(12), key=lambda i: D["months"][i]["median"]); [u.text(Q[i][0], Q[i][1] - 26, f"{D['months'][i]['median'] / 1e6:.0f}M", 38, INK, "black", "c", S.at(5, "best", .3) if i == hi else S.at(5, "march", .3)) for i in (hi, lo)]; u.text(f(168, 0)[0], f(0, 172)[1], "white line: the typical outbreak that month", 26, INK, "semi", "c", S.on(5, .8, .4))
     return u
 
 
 # ------------------------------------------------------------------ the last number
+def heap(v, base, x0=180, w=1560, bins=34, per=4):
+    """One dot per outbreak, stacked into ten-million-wide columns."""
+    b = np.minimum(bins - 1, (np.asarray(v) / 10).astype(int)); n = np.zeros(bins, int); P = np.zeros((len(b), 2))
+    for i in np.argsort(v): j = n[b[i]]; n[b[i]] += 1; P[i] = x0 + (b[i] + (j % per + .5) / per) * w / bins, base - 9 - (j // per) * 11.4
+    return P
+
+
+def pairs(u, S, a):
+    """The same outbreaks twice: slow learning on top, fast below. Every dot falls from its first result to its second."""
+    D = np.array(results()["pairs"]); t = S.t; X = lambda v: 180 + v / 340 * 1560; T, B = 440, 850; A, C = heap(D[:, 0], T), heap(D[:, 1], B); r = np.argsort(np.argsort(D[:, 0])) / len(D); k = np.array([ease(ramp(t, S.w(8, "change") - .2 + .9 * q, S.w(8, "change") + 1.0 + .9 * q)) for q in r])[:, None]
+    u.fade(.80 * a); u.text(180, 150, "The same outbreaks, run twice", 50, INK, "black", a=a); u.text(180, 196, "Each dot is one outbreak, placed by how many people are alive a year later", 28, MUTE, "semi", a=a)
+    u.line([(180, T), (1740, T)], MUTE, .35 * a, 2); u.line([(180, B), (1740, B)], MUTE, .35 * a, 2); [u.text(X(v), B + 44, f"{v}M" if v else "0", 28, MUTE, "semi", "c", a) for v in (0, 100, 200, 300)]
+    u.dots(A, "#A9B4C0", 9.4, a * .85); f = A + (C - A) * k; go = k[:, 0] > 0
+    if go.any(): u.dots(f[go], "#D08A1E", 9.4, a)
+    m0, m1 = np.median(D, 0); p, q = S.at(8, "thirty-seven", .3) * a, S.at(8, "eleven", .3) * a; u.text(1740, T - 74, "45 days to learn", 40, INK, "black", "r", a); u.text(180, B - 74, "25 days to learn", 40, INK, "black", a=a * S.at(8, "again", .3))
+    if p > 0: u.line([(X(m0), T + 6), (X(m0), T - 150)], INK, p, 4); u.text(X(m0) + 16, T - 118, f"typical: {m0:.0f}M", 38, INK, "black", a=p)
+    if q > 0: u.line([(X(m1), B + 6), (X(m1), B - 176)], INK, q, 4); u.text(X(m1) - 16, B - 146, f"typical: {m1:.0f}M", 38, INK, "black", "r", q)
+    u.text(180, B + 100, f"{results()['pairs_run'] - len(D)} more died out on their own, both times.", 26, MUTE, "semi", a=a * S.at(8, "worse", .3))
+
+
 def d_learn(S):
     t = S.t; day = along(t, (0, 0), (S.s(4), 0), (S.e(4), 20), (S.s(6) - .1, 46), (S.w(6, "seventy-four") + .2, 74), (S.e(6), 75), (S.w(7, "later") - .1, 364), (S.T, 364)); s = st("jul", run=JF); im = s.frame(fly(t, (0, dict(USA, w=5000)), (S.s(5), dict(x=300, y=1550, w=4400, tilt=34)), (S.T, dict(USA, w=5100, tilt=24))), day=day, t=t, border=.25, dim=lerp(.5, 1, S.on(4, -.2, .5))); u = Ui(im); a = 1 - S.on(4, -.3, .4)
     if a > 0: k = S.at(2, "twenty-five", .3); n = 45 - 20 * k; u.fade(.45 * a); u.text(960, 600, f"{n:.0f}", 330, INK if k < .5 else GOLD, "black", "c", a * S.at(1, "forty-five", .25), tab=True); u.text(960, 690, "DAYS TO LEARN", 34, MUTE, "text", "c", a * S.at(1, "forty-five", .25), track=6)
-    if S.on(4) > 0: hud(u, JF, day, S.on(4, 0, .4)); cities(u, s, JF, day, ["Atlanta", ("Birmingham", -1), "Charlotte", "Boston", "New York", "Chicago", "Dallas", "Los Angeles", "Denver", "Minneapolis", "Miami"], S.on(4, 0, .4) * (1 - S.on(7, 0, .4)), 26)
+    if S.on(4) > 0: hud(u, JF, day, S.on(4, 0, .4) * (1 - S.on(8, -.3, .4))); cities(u, s, JF, day, ["Atlanta", ("Birmingham", -1), "Charlotte", "Boston", "New York", "Chicago", "Dallas", "Los Angeles", "Denver", "Minneapolis", "Miami"], S.on(4, 0, .4) * (1 - S.on(7, 0, .4)), 26)
     if S.on(6) > 0: u.title("Trucks running: day 74", "food would have run out: day 75", S.at(6, "seventy-four", .3) * (1 - S.on(7, -.2, .3)))
     if S.on(7) > 0: v = 298.6 * out(ramp(t, S.w(7, "two") - .2, S.w(7, "million"))); u.title(f"{v:.1f}M alive", "it was 5.1M", S.at(7, "two", .3) * (1 - S.on(8, 0, .3)))
+    q = S.on(8, -.1, .5) * (1 - S.on(9, -.4, .5))
+    if q > 0: pairs(u, S, q)
     return u
 
 
@@ -374,9 +397,9 @@ SCENES = [
     Scene("year", ["One year later.", "Sixty-nine million people are alive. One in five.", "Wyoming has more than four times the people it started with.", "And seventeen states have fewer than ten. Not ten percent. Ten people.", "Almost everyone left in California is on one island. Catalina.", "In New Jersey, they're on Long Beach Island. In Florida, the Keys.", "It turns out the best wall is water."], d_year, gaps={0: .4, 1: .5, 3: .7, 4: .4, 5: .5}, post=1.0, fx=[(0, 0, "boom", -9), (2, -.1, "whoosh", -8), (4, .4, "whoosh:1.6", -7), (5, .3, "whoosh:1.4", -8)]),
     Scene("july", ["Now, watch what happens when I change one number.", "Not the virus. Not the city. Just the date.", "January first, becomes the fourth of July.", "For the first month, you can barely tell them apart.", "Then Boston falls. Then Denver. Minneapolis. Chicago. New York.", "There is no line.", "By day sixty, there are fifteen zombies for every living person.", "One year later, five million people are left. And about half of them are in North Dakota."], d_july, gaps={2: .6, 3: .3, 4: .4, 5: .6, 6: .4}, post=1.4, fx=[(2, 1.3, "hit", -3), (4, .3, "hit", -8), (5, 0, "boom", -3)]),
     Scene("months", ["Same virus. Same city. Same first bite. The only thing that changed is the weather."], d_months, post=2.2, fx=[(0, -.1, "whoosh", -10)]),
-    Scene("thousand", ["But that's two outbreaks, and both of them started in Atlanta. Maybe Atlanta's just unlucky.", "So I ran it a thousand times. A random person, anywhere in the country, on a random day of the year.", "Every dot here is one whole outbreak. Higher means more people alive a year later.", "@FIZZ", "@MONTHS"], d_thousand, gaps={0: .3, 1: .8, 2: .6, 3: .5}, post=1.2, fx=[(1, .4, "riser:2.0", -10), (2, -.2, "whoosh", -8)]),
+    Scene("thousand", ["But that's two outbreaks, and both of them started in Atlanta. Maybe Atlanta's just unlucky.", "So I ran it a thousand times. A random person, anywhere in the country, on a random day of the year.", "Every dot here is one whole outbreak. Higher means more people alive a year later.", "Ninety-nine of them just die out. The first zombie gets stopped, and the country never even finds out.", "Twelve more look finished too. No alarm. No news. Just a few zombies, frozen in the snow. And then spring comes.", "The worst month to start is March. Nine million people left. The best is December. Eighty-eight million. Same rules. Almost ten times the survivors."], d_thousand, gaps={0: .3, 1: .8, 2: .6, 3: .4, 4: 1.1}, post=1.2, fx=[(1, .4, "riser:2.0", -10), (2, -.2, "whoosh", -8), ("e4", -.25, "hit", -5)]),
     *RANK_SCENES,
-    Scene("learn", ["But there's one number I still haven't touched.", "Forty-five. That's how long it takes people to learn.", "So I took the July outbreak, and let people learn faster. Twenty-five days, instead of forty-five.", "Everything else stays the same.", "Atlanta still falls. Day twenty.", "The airports still close too late. But this time, watch what happens to the red.", "The trucks start running again on day seventy-four. The food would have run out on day seventy-five.", "One year later, two hundred and ninety-nine million people are alive.", "@LEARN", "No wall. No winter. No cure. They just worked it out sooner, and told each other."],
+    Scene("learn", ["But there's one number I still haven't touched.", "Forty-five. That's how long it takes people to learn.", "So I took the July outbreak, and let people learn faster. Twenty-five days, instead of forty-five.", "Everything else stays the same.", "Atlanta still falls. Day twenty.", "The airports still close too late. But this time, watch what happens to the red.", "The trucks start running again on day seventy-four. The food would have run out on day seventy-five.", "One year later, two hundred and ninety-nine million people are alive.", "Was that one just lucky? I took two hundred of the thousand outbreaks, and ran them again with only that change. The typical result went from thirty-seven million people alive, to three hundred and eleven million. Not one of them got worse.", "No wall. No winter. No cure. They just worked it out sooner, and told each other."],
           d_learn, gaps={1: .5, 2: .5, 3: .4, 4: .3, 5: 1.4, 6: .5, 7: 1.0, 8: .5}, post=1.4, fx=[(1, .1, "hit", -6), (2, 3.2, "blip", 0), (4, .2, "hit", -7), (7, .8, "boom", -6)]),
     Scene("close", ["The zombies aren't real. But everything they walked across is."], d_close, post=.6),
     Scene("end", ["So, how long does your state last? And do you agree with where I ranked it? Tell me in the comments.", "Next time. Same map. Same people. No zombies. I just turn off the power.", "Subscribe, so you're here when the lights go out."], d_end, gaps={0: .5, 1: 1.7}, post=9.0, fx=[("e1", .05, "powerdown", 1)]),

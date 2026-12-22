@@ -25,6 +25,18 @@ Where did your state land, and what did I get wrong? Tell me in the comments.
 
 CHAPTERS
 0:00 One bite
+0:53 What's real, and the rules
+1:50 Day zero, Atlanta
+3:07 The South falls
+3:33 The line they can't cross
+4:28 Spring
+5:17 What the zombies don't kill
+6:19 Same outbreak, in July
+6:59 1,000 outbreaks
+7:46 All 50 states, ranked
+9:47 The top ten
+11:28 The one number that changes everything
+12:33 Your state
 
 WHAT'S REAL
 People: Kontur Population 2023 (CC BY 4.0), scaled to US Census Bureau 2024 state totals

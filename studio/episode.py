@@ -72,7 +72,7 @@ def build_voice(m, workers=None, draft=False):
             r = voice.line(m.DIR, f"{s.id}_{i:02d}", l, s.speed, draft)
             if r is None: continue
             x, sr = r; x = resample_poly(x, SR // 1000, sr // 1000); a = int((q["start"] + q["lines"][i][0]) * SR); v[a:a + len(x)] += x[:len(v) - a]
-    sf.write(os.path.join(m.BUILD, "vo_raw.wav"), v, SR); voice.polish(os.path.join(m.BUILD, "vo_raw.wav"), os.path.join(m.BUILD, "vo.wav")); json.dump(tl, open(os.path.join(m.BUILD, "timeline.json"), "w"))
+    sf.write(os.path.join(m.BUILD, "vo_raw.wav"), v, SR); voice.polish(os.path.join(m.BUILD, "vo_raw.wav"), os.path.join(m.BUILD, "vo.wav")); f = os.path.join(m.BUILD, "timeline.json"); open(f + ".new", "w").write(json.dumps(tl)); os.replace(f + ".new", f)
     words = sum(len(l.split()) for s in m.SCENES for l in s.lines); print(f"{len(jobs)} lines, {words} words, {t / 60:.1f} min ({words / t * 60:.0f} wpm), {sum(v[1] is None for v in D.values())} lines without word timing")
     return tl
 
