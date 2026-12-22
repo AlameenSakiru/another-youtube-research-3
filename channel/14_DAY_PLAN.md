@@ -75,7 +75,9 @@ You asked this on 22 December, and by day 7 your own numbers can help answer it.
 | History told by a person | 3 of 46 | 4.3 | Your own voice and careful research. It fades slower than the others |
 | Country documentaries | 2 of 19 | 3.0 | Longer scripts and licensed footage |
 
-These are small samples, so they are hints. None of them is a clear winner.
+These are small samples, so they are hints.
+
+**Found later the same day, and stronger than anything in the table: "what if" stories about countries on a world map** ("What if the whole world attacked the USA?", "What if the USA and Canada merged?"). Of 96 channels under 120 days old making them, 21 had passed 1,000 subscribers (22%), against 13% of new channels on all topics counted the same way. By my estimate 14 of the 21 also have 4,000 watch hours. The typical one still has only 32 subscribers. The list is in `data/country_map_channels_2026-12-22.csv`.
 
 - **Stay** if your videos bring about 4 or more new subscribers per 1,000 views, or if there are too few views to tell.
 - **Move towards stories** if you are past 20,000 views and closer to 2. Follow one person or one town through each simulation, and keep the channel.
