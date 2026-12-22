@@ -206,10 +206,14 @@ def snow(u, t, a):
     for lo, hi, sz in ((.4, .8, 3), (.8, 1.2, 4.6), (1.2, 1.7, 6.6)): m = (z >= lo) & (z < hi); u.dots(np.c_[x[m] * u.W, y[m] * u.H], "#FFFFFF", sz, a * .75)
 
 
+@functools.lru_cache(None)
+def centre(code): c = {c: q for c, _, q in usa.states()}[code].representative_point(); return ll(c.x, c.y)
+
+
 def statelab(u, s, code, lines, a, size=44):
     """Two-line label centred on a state."""
     if a <= .01: return
-    g = {c: q for c, _, q in usa.states()}[code]; c = g.representative_point(); x, y, _ = s.to_screen(*ll(c.x, c.y)); u.text(x, y - 6, lines[0], size * .56, MUTE, "text", "c", a, .95, 3); u.text(x, y + size * .86, lines[1], size, INK, "black", "c", a, .95, tab=True)
+    x, y, _ = s.to_screen(*centre(code)); u.text(x, y - 6, lines[0], size * .56, MUTE, "text", "c", a, .95, 3); u.text(x, y + size * .86, lines[1], size, INK, "black", "c", a, .95, tab=True)
 
 
 def d_north(S):

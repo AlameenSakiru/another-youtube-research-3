@@ -53,8 +53,15 @@ def own(ep, lid):
     return None
 
 
+PACE, CAP = .93, 16.8                                             # base speed, and the most characters per second any line may reach
+
+
 def line(ep, lid, text, speed=1.0):
-    return own(ep, lid) or synth(text, speed)
+    """The creator's recording, or the built-in voice at a calm, even pace (short sentences tend to come out rushed)."""
+    r = own(ep, lid)
+    if r: return r
+    sp = round(PACE * speed, 2); a, sr = synth(text, sp); n = len(spoken(text)); rate = n / max(.2, len(a) / sr - .1)
+    return synth(text, max(.76, round(sp * CAP * speed / rate, 2))) if n > 14 and rate > CAP * speed * 1.02 else (a, sr)
 
 
 def polish(inp, out):

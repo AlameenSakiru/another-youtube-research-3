@@ -133,3 +133,23 @@ def plot(u, x, y, w, h, xr, yr, xt=(), yt=(), a=1.0):
     for v, lab in yt: py = f(0, v)[1]; u.c.drawLine(x, py, x + w, py, u.p("#FFFFFF", .10 * a, w=1.2)); u.text(x - 16, py + 8, lab, 22, MUTE, "med", "r", a, 0)
     for q, lab in xt: u.text(f(q, 0)[0], y + h + 38, lab, 22, MUTE, "med", "c", a, 0)
     return f
+
+
+def captions(u, S, y=1290, size=84, face="poster", hi=GOLD, width=900):
+    """Word-by-word captions for Shorts: two to four words at a time, the spoken one highlighted."""
+    import re
+    for i, (a, b) in enumerate(S.L):
+        W = S.tl.get("words", {}).get(str(i))
+        if not W or not (a - .02 <= S.t <= b + .28): continue
+        tok = re.sub(r"\[[^\]]*\]", "", S.sc.lines[i]).split(); G, cur = [], []
+        for k, w in enumerate(tok):
+            cur.append(k)
+            if w[-1] in ".,?!:;" or len(" ".join(tok[q] for q in cur)) >= 15 or len(cur) == 4: G.append(cur); cur = []
+        if cur: G.append(cur)
+        g = next((q for q, n in zip(G, G[1:] + [None]) if n is None or S.t < a + W[n[0]][0] - .02), G[-1]); T = [tok[k].upper().strip(",;:") for k in g]; f = font(face, size); sp = size * .26; ws = [f.measureText(w) for w in T]; tw = sum(ws) + sp * (len(T) - 1); z = min(1, width / tw); f = font(face, size * z); ws = [w * z for w in ws]; x = u.W / 2 - (tw * z) / 2; pop = .9 + .1 * out(ramp(S.t, a + W[g[0]][0] - .03, a + W[g[0]][0] + .10)); u.c.save(); u.c.translate(u.W / 2, y); u.c.scale(pop, pop); u.c.translate(-u.W / 2, -y)
+        for k, w, d in zip(g, T, ws):
+            on = S.t >= a + W[k][0] - .03; nxt = a + (W[k + 1][0] if k + 1 < len(W) else W[k][1]); now = on and S.t < nxt
+            for c, sw, bl in (("#000000", size * .30, size * .12), ("#000000", size * .20, 0)):
+                q = u.p(c, .8 if bl else 1, w=sw * z); q.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, bl)) if bl else None; u.c.drawString(w, x, y, f, q)
+            u.c.drawString(w, x, y, f, u.p(hi if now else "#FFFFFF")); x += d + sp * z
+        u.c.restore(); return

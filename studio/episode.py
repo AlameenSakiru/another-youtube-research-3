@@ -5,10 +5,12 @@ An episode is a folder with episode.py that defines SCENES (narration lines + a 
     python studio/episode.py episodes/001-zombie-outbreak still 95   # one frame at 95 s, to check a shot
     python studio/episode.py episodes/001-zombie-outbreak audio      # narration + music + effects
     python studio/episode.py episodes/001-zombie-outbreak render     # all frames (parallel), then the final mp4 and captions
+A Short is a single script: python studio/episode.py episodes/001-zombie-outbreak/shorts/freeze-line.py voice
 """
 import os, sys, json, re, time, subprocess, importlib.util, math, zlib
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+if os.environ.get("LP_NUM_THREADS") == "1": import cv2; cv2.setNumThreads(1)      # one thread per render worker, one worker per core
 FPS = 24; SR = 48000
 
 
@@ -27,23 +29,25 @@ class At:
         """0 -> 1 as line i begins (plus off seconds)."""
         x = (self.t - self.L[i][0] - off) / d; x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
     def w(self, i, word, nth=0):
-        """Approximate time a word is spoken in line i (by position in the text)."""
-        s = re.sub(r"\[[^\]]*\]", "", self.sc.lines[i]); k = -1
+        """When a word is spoken in line i: aligned to the audio, or estimated from its position in the text."""
+        s = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", self.sc.lines[i])).strip(); k = -1
         for _ in range(nth + 1): k = s.lower().index(word.lower(), k + 1)
-        a, b = self.L[i]; return a + (b - a) * k / max(1, len(s))
+        a, b = self.L[i]; W = self.tl.get("words", {}).get(str(i))
+        return a + W[s[:k + 1].count(" ")][0] if W else a + (b - a) * k / max(1, len(s))
     def at(self, i, word, d=.4, nth=0, off=0.0): x = max(0.0, min(1.0, (self.t - self.w(i, word, nth) - off) / d)); return x * x * (3 - 2 * x)
     @property
     def u(self): return self.t / self.T                                  # 0..1 through the scene
 
 
 def load(ep):
-    ep = os.path.abspath(ep); spec = importlib.util.spec_from_file_location("ep", os.path.join(ep, "episode.py")); m = importlib.util.module_from_spec(spec); sys.modules["ep"] = m; spec.loader.exec_module(m); m.DIR = ep
-    m.BUILD = os.path.join(os.path.dirname(os.path.dirname(ep)), ".cache", "build", os.path.basename(ep)); os.makedirs(m.BUILD, exist_ok=True); return m
+    """An episode folder, or a single script inside it such as episodes/001-x/shorts/freeze-line.py."""
+    ep = os.path.abspath(ep); one = ep.endswith(".py"); f = ep if one else os.path.join(ep, "episode.py"); spec = importlib.util.spec_from_file_location("ep", f); m = importlib.util.module_from_spec(spec); sys.modules["ep"] = m; spec.loader.exec_module(m); m.DIR = ep[:-3] if one else ep
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); tag = os.path.relpath(m.DIR, os.path.join(root, "episodes")).replace(os.sep, "_"); m.BUILD = os.path.join(root, ".cache", "build", tag); os.makedirs(m.BUILD, exist_ok=True); m.FPS = m.META.get("fps", FPS); return m
 
 
 def _say(a):
-    import voice
-    x, sr = voice.line(*a); return len(x) / sr
+    import voice, align
+    x, sr = voice.line(*a); t = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", a[2])).strip(); return len(x) / sr, align.words(t, x, sr)
 
 
 def build_voice(m, workers=4):
@@ -56,14 +60,14 @@ def build_voice(m, workers=4):
     t, tl = 0.0, []
     for s in m.SCENES:
         c = s.pre; L = []
-        for i, l in enumerate(s.lines): d = D[f"{s.id}_{i:02d}"]; L.append((round(c, 3), round(c + d, 3))); c += d + (s.gap + s.gaps.get(i, 0) if i < len(s.lines) - 1 else 0)
-        n = max(1, int(math.ceil(max(c + s.post, s.min) * FPS))); tl.append(dict(id=s.id, start=round(t, 4), dur=n / FPS, frames=n, lines=L)); t += n / FPS
+        for i, l in enumerate(s.lines): d = D[f"{s.id}_{i:02d}"][0]; L.append((round(c, 3), round(c + d, 3))); c += d + (s.gap + s.gaps.get(i, 0) if i < len(s.lines) - 1 else 0)
+        n = max(1, int(math.ceil(max(c + s.post, s.min) * m.FPS))); tl.append(dict(id=s.id, start=round(t, 4), dur=n / m.FPS, frames=n, lines=L, words={str(i): D[f"{s.id}_{i:02d}"][1] for i in range(len(s.lines)) if D[f"{s.id}_{i:02d}"][1]})); t += n / m.FPS
     v = np.zeros(int(t * SR) + SR, np.float32)
     for s, q in zip(m.SCENES, tl):
         for i, l in enumerate(s.lines):
             x, sr = voice.line(m.DIR, f"{s.id}_{i:02d}", l, s.speed); x = resample_poly(x, SR // 1000, sr // 1000); a = int((q["start"] + q["lines"][i][0]) * SR); v[a:a + len(x)] += x[:len(v) - a]
     sf.write(os.path.join(m.BUILD, "vo_raw.wav"), v, SR); voice.polish(os.path.join(m.BUILD, "vo_raw.wav"), os.path.join(m.BUILD, "vo.wav")); json.dump(tl, open(os.path.join(m.BUILD, "timeline.json"), "w"))
-    words = sum(len(l.split()) for s in m.SCENES for l in s.lines); print(f"{len(jobs)} lines, {words} words, {t / 60:.1f} min ({words / t * 60:.0f} wpm)")
+    words = sum(len(l.split()) for s in m.SCENES for l in s.lines); print(f"{len(jobs)} lines, {words} words, {t / 60:.1f} min ({words / t * 60:.0f} wpm), {sum(v[1] is None for v in D.values())} lines without word timing")
     return tl
 
 
@@ -111,14 +115,18 @@ def still(m, t, out):
     tl = timeline(m); k = max(i for i, q in enumerate(tl) if q["start"] <= t); a = frame(m, tl, k, t - tl[k]["start"]); cv2.imwrite(out, cv2.cvtColor(a, cv2.COLOR_RGBA2BGR if a.shape[2] == 4 else cv2.COLOR_RGB2BGR), [1, 90]); return tl[k]["id"]
 
 
+_mod = {}
 def render_scene(ep, k, a, b, crf):
     """Frames a..b of scene k -> one lossy-but-clean segment."""
-    m = load(ep); tl = timeline(m); W, H = m.META.get("size", (1920, 1080)); out = os.path.join(m.BUILD, f"seg_{k:03d}_{a:05d}.mp4"); p = None
+    m = _mod.setdefault(ep, None) or load(ep); _mod[ep] = m; tl = timeline(m); W, H = m.META.get("size", (1920, 1080)); out = seg(m, k, a); p = None
     for f in range(a, b):
-        x = np.ascontiguousarray(frame(m, tl, k, f / FPS))
-        if p is None: p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba" if x.shape[2] == 4 else "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", out + ".tmp.mp4"], stdin=subprocess.PIPE)
+        x = np.ascontiguousarray(frame(m, tl, k, f / m.FPS))
+        if p is None: p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba" if x.shape[2] == 4 else "rgb24", "-s", f"{W}x{H}", "-r", str(m.FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", out + ".tmp.mp4"], stdin=subprocess.PIPE)
         p.stdin.write(x.tobytes())
     p.stdin.close(); assert p.wait() == 0; os.replace(out + ".tmp.mp4", out); return out
+
+
+def seg(m, k, a): return os.path.join(m.BUILD, f"seg_{m.SCENES[k].id}_{a:05d}.mp4")
 
 
 def chunks(m, size=240):
@@ -140,7 +148,7 @@ def srt(m, path):
 
 
 def final(m, out, crf=None, vcodec="x264"):
-    segs = [os.path.join(m.BUILD, f"seg_{k:03d}_{a:05d}.mp4") for k, a, b in chunks(m)]; miss = [s for s in segs if not os.path.exists(s)]; assert not miss, f"missing {len(miss)} segments"
+    segs = [seg(m, k, a) for k, a, b in chunks(m)]; miss = [s for s in segs if not os.path.exists(s)]; assert not miss, f"missing {len(miss)} segments"
     open(os.path.join(m.BUILD, "list.txt"), "w").write("".join(f"file '{s}'\n" for s in segs))
     v = ["-c:v", "copy"] if vcodec == "copy" else ["-c:v", "libsvtav1", "-preset", "6", "-crf", str(crf or 34), "-g", "120", "-svtav1-params", "tune=0:film-grain=0", "-pix_fmt", "yuv420p10le"] if vcodec == "av1" else ["-c:v", "libx264", "-preset", "slow", "-crf", str(crf or 21), "-pix_fmt", "yuv420p"]
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(m.BUILD, "list.txt"), "-i", os.path.join(m.BUILD, "mix.wav"), "-map", "0:v", "-map", "1:a", *v, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], check=True)
@@ -151,14 +159,14 @@ if __name__ == "__main__":
     if cmd == "voice": build_voice(m)
     elif cmd == "audio": build_audio(m)
     elif cmd == "still": print(still(m, float(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else os.path.join(m.BUILD, "still.jpg")))
-    elif cmd == "work":                                                  # one render worker: takes every n-th unfinished chunk
-        i, n = int(sys.argv[3]), int(sys.argv[4]); C = chunks(m); tot = time.time()
+    elif cmd == "work":                                                  # one render worker: takes the next unfinished chunk until none are left (optionally only some scenes)
+        only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] != "all" else None; C = [c for c in chunks(m) if not only or m.SCENES[c[0]].id in only]
         for j, (k, a, b) in enumerate(C):
-            s = os.path.join(m.BUILD, f"seg_{k:03d}_{a:05d}.mp4"); lock = s + ".lock"
-            if os.path.exists(s): continue
+            f = seg(m, k, a); lock = f + ".lock"
+            if os.path.exists(f): continue
             try: os.close(os.open(lock, os.O_CREAT | os.O_EXCL))
             except FileExistsError: continue
-            t = time.time(); render_scene(sys.argv[1], k, a, b, m.META.get("seg_crf", 15)); os.remove(lock); print(f"{j + 1}/{len(C)} scene {k} {b - a} frames {(b - a) / (time.time() - t):.1f} fps", flush=True)
+            t = time.time(); render_scene(sys.argv[1], k, a, b, m.META.get("seg_crf", 15)); os.remove(lock); print(f"{j + 1}/{len(C)} {m.SCENES[k].id} {b - a} frames {(b - a) / (time.time() - t):.2f} fps", flush=True)
     elif cmd == "render":
-        n = int(sys.argv[3]) if len(sys.argv) > 3 else 3; ps = [subprocess.Popen([sys.executable, os.path.abspath(__file__), sys.argv[1], "work", str(i), str(n)]) for i in range(n)]; [p.wait() for p in ps]
-        srt(m, os.path.join(m.DIR, "captions.srt")); final(m, os.path.join(m.BUILD, "final.mp4"))
+        n = int(sys.argv[3]) if len(sys.argv) > 3 else os.cpu_count(); env = dict(os.environ, LP_NUM_THREADS="1", OMP_NUM_THREADS="1"); ps = [subprocess.Popen([sys.executable, os.path.abspath(__file__), sys.argv[1], "work"], env=env) for i in range(n)]; [p.wait() for p in ps]
+        srt(m, os.path.join(m.DIR, "captions.srt")) if not m.META.get("short") else None; final(m, os.path.join(m.BUILD, "final.mp4"))
