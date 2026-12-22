@@ -64,6 +64,23 @@ Check each long video **48 hours** after it goes up, and again after 7 days. Wri
 - **Nothing is moving, but people who click stay** (30%+ average watched): the idea is fine, the packaging is not. Remake titles and thumbnails on every video.
 - **Nothing is moving and people leave**: tighten the openings and move the ranking forward. Do not make the videos shorter. In the research, 12 to 40 minutes beat 8 to 12.
 
+### Is there a better niche? (look at this on day 7)
+
+You asked this on 22 December, and by day 7 your own numbers can help answer it. Among new channels found through ordinary search that month:
+
+| Niche | Reached 1,000 subscribers | Subscribers per 1,000 views | What it would ask of you |
+|---|---|---|---|
+| Simulations (what you have now) | 4 of 24 | 8.4 | Nothing new |
+| "What if" and "your life as" stories | 5 of 17 | 2.3 | Stronger storytelling, characters. Your channel already overlaps with it |
+| History told by a person | 3 of 46 | 4.3 | Your own voice and careful research. It fades slower than the others |
+| Country documentaries | 2 of 19 | 3.0 | Longer scripts and licensed footage |
+
+These are small samples, so they are hints. None of them is a clear winner.
+
+- **Stay** if your videos bring about 4 or more new subscribers per 1,000 views, or if there are too few views to tell.
+- **Move towards stories** if you are past 20,000 views and closer to 2. Follow one person or one town through each simulation, and keep the channel.
+- **Change niche completely** only after day 14, and only on a new channel, so the subscribers you have are not lost.
+
 ### Day 14 review
 
 - One quiet week is not a verdict. Mack, a channel in the research, had about 250 subscribers on day 10 and 41,200 by day 40 (and faded months later). Judge the idea on 31 January, not before.
