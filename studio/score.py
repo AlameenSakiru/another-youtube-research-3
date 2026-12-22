@@ -127,7 +127,7 @@ def cue(c, seed=0):
         add(x, "tick", .15)
     if L["air"]:
         x = rng.standard_normal((n, 2)).astype(np.float32); x = bp(x, 320, 1500) * (.6 + .4 * np.sin(2 * np.pi * .07 * np.arange(n) / SR))[:, None]; add(x * .05, "air", .4)
-    f = int(min(c.get("fade", 1.6), dur / 3) * SR); e = np.ones(n, np.float32); e[:f] = np.linspace(0, 1, f) ** .8; e[-f:] = np.minimum(e[-f:], np.linspace(1, 0, f)); return hp(out * e[:, None], 28)
+    f = int(min(c.get("fade", 1.6), dur / 3) * SR); g = int(min(c.get("fout", c.get("fade", 1.6)), dur / 3) * SR); e = np.ones(n, np.float32); e[:f] = np.linspace(0, 1, f) ** .8; e[-g:] = np.minimum(e[-g:], np.linspace(1, 0, g)); return hp(out * e[:, None], 28)
 
 
 def norm(x, db): return x / (np.abs(x).max() + 1e-9) * 10 ** (db / 20)
@@ -159,6 +159,11 @@ def fx(name, seed=0, **k):
         return norm(reverb(x, 2.6, .6, 9000), -14)
     if name == "jet":
         n = int(2.0 * SR); t = np.linspace(0, 1, n); x = bp(r.standard_normal((n, 2)), 160, 1400) * np.exp(-((t - .5) / .24) ** 2)[:, None]; pan = np.linspace(.1, .9, n); return norm(x * np.stack([1 - pan, pan], 1), -15)
+    if name == "powerdown":      # lights flicker twice, a relay drops, the mains hum winds down
+        n = int(3.0 * SR); t = np.arange(n) / SR; x = np.zeros(n); buzz = np.tanh(3 * np.sin(2 * np.pi * 120 * t)) * .5 + .3 * np.sin(2 * np.pi * 360 * t)
+        for a, b in ((.07, .15), (.22, .30)): x += buzz * ((t > a) & (t < b)) * .5
+        for a, g in ((0, .35), (.15, .4), (.30, 1.0)): u = np.maximum(0, t - a); x += (t > a) * g * (np.sin(2 * np.pi * (48 * u + 50 * (1 - np.exp(-u * 26)) / 26)) * np.exp(-u * 9) + bp(r.standard_normal(n), 900, 4200) * np.exp(-u * 75) * .8)
+        u = np.maximum(0, t - .3); f = 120 * np.exp(-u * 1.25); ph = 2 * np.pi * np.cumsum(f) / SR; x += (t > .3) * sum(np.sin(ph * h) / h ** 1.1 for h in (1, 2, 3, 4, 6)) * np.exp(-u * 1.5) * .42; return norm(reverb(st(x), 2.6, .3, 3200), -4)
     raise KeyError(name)
 
 

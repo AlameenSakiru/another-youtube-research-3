@@ -16,7 +16,7 @@ FPS = 24; SR = 48000
 
 
 class Scene:
-    """id, narration lines, draw(S) -> Ui or RGB frame. pre/post: silence before/after; gaps: {line: extra pause after it}; fx: [(line, offset s, name, gain dB)]."""
+    """id, narration lines, draw(S) -> Ui or RGB frame. pre/post: silence before/after; gaps: {line: extra pause after it}; fx: [(line, offset s, name, gain dB)]; line is a number, or "e1" for the end of line 1."""
     def __init__(self, id, lines, draw, pre=.25, post=.35, gap=.22, gaps=None, fx=(), speed=1.0, min=0):
         self.id, self.lines, self.draw, self.pre, self.post, self.gap, self.gaps, self.fx, self.speed, self.min = id, list(lines), draw, pre, post, gap, gaps or {}, list(fx), speed, min
 
@@ -108,8 +108,12 @@ def build_audio(m, workers=None):
     from scipy.ndimage import maximum_filter1d, uniform_filter1d; workers = workers or int(os.environ.get("WORKERS", os.cpu_count()))
     tl = timeline(m); ix = {q["id"]: q for q in tl}; T = tl[-1]["start"] + tl[-1]["dur"]; n = int(T * SR); vo, _ = sf.read(os.path.join(m.BUILD, "vo.wav"), dtype="float32"); vo = np.pad(vo, (0, max(0, n - len(vo))))[:n]
     mus = np.zeros((n, 2), np.float32); fx = np.zeros((n, 2), np.float32); jobs = []
+    def when(x, end):
+        """A scene id (its start or end), or (scene, "s1" / "e1", offset): the moment line 1 starts or ends."""
+        if isinstance(x, str): return ix[x]["start"] + (ix[x]["dur"] if end else 0)
+        return ix[x[0]]["start"] + ix[x[0]]["lines"][int(x[1][1:])]["se".index(x[1][0])] + x[2]
     for k, c in enumerate(m.MUSIC):
-        a = ix[c["from"]]["start"] + c.get("off", 0); b = ix[c["to"]]["start"] + ix[c["to"]]["dur"] + c.get("tail", 1.2); d = min(b, T) - a; q = {j: v for j, v in c.items() if j not in ("from", "to", "off", "tail", "gain")}
+        a = when(c["from"], False) + c.get("off", 0); b = when(c["to"], True) + c.get("tail", 1.2 if isinstance(c["to"], str) else 0); d = min(b, T) - a; q = {j: v for j, v in c.items() if j not in ("from", "to", "off", "tail", "gain")}
         q["dur"] = d; q = {j: ([(x * d if x <= 1.0 and c.get("rel", True) else x, y) for x, y in v] if isinstance(v, list) and v and isinstance(v[0], tuple) and j not in ("motif", "hits") else v) for j, v in q.items()}
         jobs.append((q, k + m.META.get("seed", 1), a, c.get("gain", 0)))
     with ProcessPoolExecutor(workers) as ex: C = list(ex.map(_cue, [j[:2] for j in jobs]))
@@ -117,7 +121,7 @@ def build_audio(m, workers=None):
         r = np.sqrt((x ** 2).mean()) + 1e-9; x = x * (10 ** ((-21 + g) / 20) / r); i = int(a * SR); L = min(len(x), n - i); mus[i:i + L] += x[:L]
     for s, q in zip(m.SCENES, tl):
         for ln, off, name, db in s.fx:
-            nm, *arg = name.split(":"); x = score.fx(nm, seed=zlib.crc32(f"{s.id}{ln}{off}".encode()) % 999, **({"d": float(arg[0])} if arg else {})) * 10 ** (db / 20); base = q["lines"][ln][0] if isinstance(ln, int) and q["lines"] else 0.0; i = int((q["start"] + base + off) * SR)
+            nm, *arg = name.split(":"); x = score.fx(nm, seed=zlib.crc32(f"{s.id}{ln}{off}".encode()) % 999, **({"d": float(arg[0])} if arg else {})) * 10 ** (db / 20); base = q["lines"][ln][0] if isinstance(ln, int) and q["lines"] else q["lines"][int(ln[1:])]["se".index(ln[0])] if ln else 0.0; i = int((q["start"] + base + off) * SR)
             if i < 0: x = x[-i:]; i = 0
             L = min(len(x), n - i); fx[i:i + L] += x[:max(0, L)] if L > 0 else 0
     env = maximum_filter1d(np.abs(vo[::48]), 260); env = uniform_filter1d(np.clip(env / .10, 0, 1), 420); env = np.repeat(env, 48); env = np.pad(env, (0, max(0, n - len(env))), mode="edge")[:n, None]      # 1 while someone is speaking

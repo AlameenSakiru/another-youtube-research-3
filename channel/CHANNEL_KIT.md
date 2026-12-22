@@ -18,11 +18,13 @@ Everything you paste into YouTube when you create the channel.
 
 **The promise in one sentence:** every video takes the real Earth (real people, terrain, roads, weather), changes one thing, and shows what happens.
 
-**Why this and not another niche:** simulation stories were winning about twice as many subscribers per view as other new channels in December 2026, and subscribers are the hard part. Doing them on the real map is what sets this channel apart. It is also the least proven part: a few channels have tried it, one with big hits and two with flops. The research report has the numbers.
+**Why this and not another niche:** simulation stories were winning about twice as many subscribers per view as other new channels in December 2026, and subscribers are the hard part. Doing them on the real map is what sets this channel apart. It is also the least proven part. Fool's Gold had big hits with real-map simulations, but six small channels that put zombies on a real map got under 1,600 views each. So the look and the storytelling have to do the work, and video 2 moves to a hotter topic. The research report has the numbers.
 
 ## Titles that work here
 
 `I Simulated` + **a time span** + **what changed** + **a real place**. Among 85 outbreak simulations on small channels, titles with a time span had a median of 3,355 views against 881 for the rest, and titles naming a place 3,706 against 860. A pattern, not a guarantee.
+
+**Take a hot topic, never a hot title.** Of 17 videos this month titled almost exactly "90 Days Without Power in America: Which States Survive?", four passed 60,000 views and the other 13 got 1 to 2,504.
 
 ## About text (paste as is)
 
@@ -30,7 +32,7 @@ Everything you paste into YouTube when you create the channel.
 >
 > I build simulations on real maps: where people actually live, how the land actually rises, where the roads and rivers go, how cold it gets in January. Then I change one thing and let it run.
 >
-> A zombie outbreak in Atlanta. Every city deleted. The ocean rising until one country is left.
+> A zombie outbreak in Atlanta. Ninety days without power. A volcano under Yellowstone.
 >
 > The scenarios are made up. The map isn't. Every video lists its data and its assumptions, so you can argue with them.
 >

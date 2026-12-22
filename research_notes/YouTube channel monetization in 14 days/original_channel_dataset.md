@@ -6,10 +6,10 @@
 
 ## 1. How fast has anyone been accepted into the Partner Program?
 
-- Of 4,146 channels no more than 120 days old whose page was read, 71 showed a Join button.
+- Of 4,276 channels no more than 120 days old whose page was read, 73 showed a Join button.
 - The two fastest, counted from the **first public upload**: [Chinese Uncle Liu](https://www.youtube.com/@ChineseUncleLiu) at about 24 days and [Sim Terminal](https://www.youtube.com/@SimTerminal) at about 25 days. The next were 35, 38 and 41 days.
 - None had done it within 14 days. Counted from channel creation, the youngest is 37 days (see `base_rates_and_case_studies.md`), because some channels sit empty before the first upload.
-- Of 513 channels first active 21 days ago or less, 55 (11%, biased upward) already had 1,000 subscribers and an estimated 4,000 hours. So **reaching the numbers fast is rare but real; being approved within 14 days was not seen once.**
+- Of 883 channels first active 21 days ago or less, 64 (7%, biased upward) already had 1,000 subscribers and an estimated 4,000 hours. So **reaching the numbers fast is rare but real; being approved within 14 days was not seen once.**
 
 ## 2. Which niches did better among brand-new channels?
 

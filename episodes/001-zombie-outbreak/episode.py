@@ -342,7 +342,10 @@ def d_close(S):
 
 def d_end(S):
     """End screen: calm map with room for YouTube's two video boxes and the subscribe button."""
-    s = st(run=R); t = S.t; im = s.frame(dict(x=lerp(300, -200, S.u), y=1650, w=5600, tilt=34, turn=lerp(-5, 5, S.u)), day=0, dim=.3, gold=1.1, border=.12); u = Ui(im); a = S.on(0, .3, .5) if S.sc.lines else 1; u.fade(.35); u.text(960, 150, "EARTH UNPAUSED", 54, INK, "black", "c", a, track=8); u.text(960, 206, "Real Earth. One change. Press play.", 30, MUTE, "semi", "c", a)
+    s = st(run=R); t = S.t; q = t - S.e(1) - .05      # the power goes out right after the word "power": two flickers, then dark
+    g = 1.0 if q < 0 else .25 if q < .07 else .85 if q < .15 else .1 if q < .22 else .55 if q < .30 else .55 * (1 - ease((q - .3) / .7))
+    im = s.frame(dict(x=lerp(300, -200, S.u), y=1650, w=5600, tilt=34, turn=lerp(-5, 5, S.u)), day=0, dim=.3 + .12 * ease((q - .8) / 2), gold=1.1 * g, border=.12); u = Ui(im); a = S.on(0, .3, .5); u.fade(.35); u.text(960, 150, "EARTH UNPAUSED", 54, INK, "black", "c", a, track=8)
+    b = ease((q - .9) / .6); u.text(960, 206, "Real Earth. One change. Press play.", 30, MUTE, "semi", "c", a * (1 - b)); u.text(960, 206, "NEXT: 90 DAYS WITHOUT POWER", 30, GOLD, "bold", "c", b, track=3)
     for x in (150, 1000): u.c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x, 330, 770, 433), 16, 16), u.p("#FFFFFF", .22 * a, w=2.5))
     return u
 
@@ -376,7 +379,7 @@ SCENES = [
     Scene("learn", ["But there's one number I still haven't touched.", "Forty-five. That's how long it takes people to learn.", "So I took the July outbreak, and let people learn faster. Twenty-five days, instead of forty-five.", "Everything else stays the same.", "Atlanta still falls. Day twenty.", "The airports still close too late. But this time, watch what happens to the red.", "The trucks start running again on day seventy-four. The food would have run out on day seventy-five.", "One year later, two hundred and ninety-nine million people are alive.", "@LEARN", "No wall. No winter. No cure. They just worked it out sooner, and told each other."],
           d_learn, gaps={1: .5, 2: .5, 3: .4, 4: .3, 5: 1.4, 6: .5, 7: 1.0, 8: .5}, post=1.4, fx=[(1, .1, "hit", -6), (2, 3.2, "blip", 0), (4, .2, "hit", -7), (7, .8, "boom", -6)]),
     Scene("close", ["The zombies aren't real. But everything they walked across is."], d_close, post=.6),
-    Scene("end", ["So, how long does your state last? And do you agree with where I ranked it? Tell me in the comments.", "Next time, I delete every city in America, and let the map decide where they go. Subscribe, so you don't miss it."], d_end, gap=.5, post=9.0),
+    Scene("end", ["So, how long does your state last? And do you agree with where I ranked it? Tell me in the comments.", "Next time. Same map. Same people. No zombies. I just turn off the power.", "Subscribe, so you're here when the lights go out."], d_end, gaps={0: .5, 1: 1.7}, post=9.0, fx=[("e1", .05, "powerdown", 1)]),
 ]
 MUSIC = [   # every cue is composed by studio/score.py; numbers <= 1 in ramps are fractions of the cue
     dict(**{"from": "open", "to": "open"}, tail=.6, gain=1, bpm=78, prog=["Dm", "Dm", "Bb", "Gm"], heart=[(0, .9), (.55, 1), (1, .3)], sub=.8, pad=[(0, .25), (.35, .8), (1, .9)], trem=[(0, 0), (.18, 0), (.36, .7), (.46, .1), (1, .3)], bells=[(0, 0), (.44, 0), (.47, .8), (.62, .3), (1, .2)], taiko=[(0, 0), (.70, 0), (.74, .8), (1, .9)], ost=[(0, 0), (.66, 0), (.76, .7), (1, .8)], fade=.8),
@@ -394,5 +397,6 @@ MUSIC = [   # every cue is composed by studio/score.py; numbers <= 1 in ramps ar
     dict(**{"from": "months", "to": "thousand"}, gain=-2, bpm=100, prog=["Em", "G", "D", "C"], ost=[(0, .2), (.25, .5), (1, .75)], pizz=1, pad=.6, sub=.5, tick=[(0, 0), (.25, .2), (.45, .5), (1, .5)], bells=[(0, .5), (.4, .2), (1, .5)], fade=1.6),
     *RANK_MUSIC,
     dict(**{"from": "learn", "to": "learn"}, gain=0, bpm=88, prog=["Dm", "Bb", "F", "C"], heart=[(0, .8), (.22, .9), (.3, 0), (1, 0)], piano=[(0, .3), (.4, .6), (1, .8)], pad=.6, ost=[(0, 0), (.3, .4), (.6, .7), (1, .8)], sub=.55, strings=[(0, 0), (.45, .3), (.68, .8), (1, 1)], taiko=[(0, 0), (.38, 0), (.5, .5), (.68, .8), (1, .6)], choir=[(0, 0), (.64, 0), (.72, .7), (1, .8)], fade=1.6),
-    dict(**{"from": "close", "to": "end"}, gain=-1, bpm=88, prog=["Bb", "F", "C", "Dm"], piano=.7, pad=.7, strings=[(0, .4), (.4, .7), (1, .3)], ost=[(0, 0), (.25, .5), (1, .5)], sub=.4, bells=.3, tail=0, fade=3.0),
+    dict(**{"from": "close", "to": ("end", "e1", .35)}, gain=-1, bpm=88, prog=["Bb", "F", "C", "Dm"], piano=.7, pad=.7, strings=[(0, .4), (.4, .7), (1, .6)], ost=[(0, 0), (.25, .5), (1, .5)], sub=.4, bells=.3, fade=3.0, fout=.12),
+    dict(**{"from": ("end", "e1", .7), "to": "end"}, gain=-5, bpm=54, prog=["Dm", "Bb"], air=1, sub=.8, pad=[(0, 0), (.3, .5), (1, .5)], piano=[(0, 0), (.25, .5), (1, .4)], tail=0, fade=2.0),
 ]

@@ -27,19 +27,21 @@ Dates assume you create the channel on 22 or 23 December. If you start later, ke
 | 1 | Wed 23 Dec | **1. Zombies, all 50 states** | | Checklist, publish, first comment |
 | 2 | Thu 24 Dec | | The freeze line | Reply to every comment |
 | 3 | Fri 25 Dec | | January or July | Check that verification went through |
-| 4 | Sat 26 Dec | | One bite, 57 airports | Start thumbnail and title tests on video 1. 48-hour check |
-| 5 | Sun 27 Dec | **2. Every US city, deleted** | | |
+| 4 | Sat 26 Dec | **2. America without power** | | Start thumbnail and title tests on video 1. 48-hour check |
+| 5 | Sun 27 Dec | | One bite, 57 airports | |
 | 6 | Mon 28 Dec | | The last island | |
 | 7 | Tue 29 Dec | | Short from video 2 | **Week 1 review** (below) |
-| 8 | Wed 30 Dec | **3. Flood the real Earth** | | |
+| 8 | Wed 30 Dec | **3. Yellowstone erupts** | | |
 | 9 | Thu 31 Dec | | Short from video 3 | |
-| 10 | Fri 1 Jan | **4. America without power** | | The outbreak starts on 1 January: say so in a comment or post |
+| 10 | Fri 1 Jan | **4. Every US city, deleted** | | Videos 1 and 2 both start on 1 January: say so in a comment or post |
 | 11 | Sat 2 Jan | | Short from video 4 | |
 | 12 | Sun 3 Jan | **5. Chosen by the week 1 review** | | |
 | 13 | Mon 4 Jan | | Short from video 5 | |
 | 14 | Tue 5 Jan | **6. Chosen by the week 1 review** | | **Day 14 review** (below) |
 
-Six long videos in two weeks is the ceiling, not a duty. If a video isn't good enough, skip its slot. One strong video beats three rushed ones, and look-alike uploads are the main reason channels like this get refused. Ideas for every slot are in `episodes/SLATE.md`.
+Six long videos in two weeks is the ceiling, not a duty. If a video isn't good enough, skip its slot. One strong video beats three rushed ones, and look-alike uploads are the main reason channels like this get refused. Ideas for every slot, with the evidence for and against each, are in `episodes/SLATE.md`.
+
+**Do not let video 2 slip.** Blackout videos are the strongest topic I found this month, and waves like that fade within weeks. If it is ready early, publish it early.
 
 ## Decision rules
 

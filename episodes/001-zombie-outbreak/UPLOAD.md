@@ -75,7 +75,7 @@ One a day, on the days in `channel/14_DAY_PLAN.md`. For each: set **Related vide
 |---|---|---|---|
 | 2 | `short-1-freeze-line.mp4` | Zombies can't cross this line | A zombie outbreak on the real map of America, with real winter temperatures. All 50 states ranked on the channel. #zombies #maps |
 | 3 | `short-2-january-vs-july.mp4` | Same zombie outbreak. Two start dates. | Same city, same first bite. Only the date changes. The full simulation is on the channel. #zombies #simulation |
-| 4 | `short-3-one-bite.mp4` | One bite. 57 airports. | How far can one bite in Atlanta fly before anyone notices? The full simulation is on the channel. #zombies #geography |
+| 5 | `short-3-one-bite.mp4` | One bite. 57 airports. | How far can one bite in Atlanta fly before anyone notices? The full simulation is on the channel. #zombies #geography |
 | 6 | `short-4-last-island.mp4` | The last people in California live here | One year after the outbreak, on the real map. The full simulation is on the channel. #zombies #california |
 
 First comment on each: "Which state do you think lasts longest? The full ranking is on the channel."
