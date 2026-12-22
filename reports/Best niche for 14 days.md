@@ -6,11 +6,18 @@ Measured on 22 December 2026. The question: which niche gives a brand-new channe
 
 **Long underdog survival stories.** Someone poor, thrown out or laughed at gets a ruined cabin, a barn, a cave or a worthless piece of land, and builds a life there before winter comes. The stories are fiction, read by a narrator over pictures, 25 to 45 minutes long, about one a day.
 
-- Of 48 serious channels doing this, 16 (33%) had reached 80% of the target 9 to 25 days after their first upload, and 14 had reached all of it.
-- The 24 that posted at least 12 videos of 25 to 45 minutes did best: 11 (46%) reached 80%, and **the average one had covered 72% of the target**. The typical one had 581 subscribers and about 32,000 estimated hours.
-- Of 14 winners whose daily history could be checked, 10 passed 1,000 subscribers within 14 days of their first recorded day.
+Every serious channel in this group was then checked by hand, because the program had wrongly included filmed family dramas and history channels. That left 28 that tell exactly this kind of story, 9 to 25 days after their first upload:
 
-**No niche reaches 80% reliably.** Across everything measured, about 7% of new channels did, and 13% of serious ones.
+| | Reached 80% of the target | Reached all of it | Average share of target |
+|---|---|---|---|
+| All 28 | 12 (43%, likely range 28-58%) | 11 | 66% |
+| **The 17 with 12 or more videos of 25 to 45 minutes** | **10 (59%, likely range 39-76%)** | 9 | **83%** |
+| The 5 with videos over an hour | 0 | 0 | 13% |
+
+- **Timing.** Of the channels 14 to 20 days old, 4 of 14 were there. Of those 21 to 25 days old, 7 of 10. So three weeks is more realistic than two. Of the 10 winners whose daily history could be checked, 7 passed 1,000 subscribers within 14 days of their first recorded day, and the other 3 on day 15 or 16.
+- **An early warning sign.** All 12 winners have a video with more than 10,000 views among their first five uploads. Of the 10 channels without one, none made it. (Views were read on 22 December, not on the day.)
+
+**No niche is a sure thing.** Across everything measured, about 7% of new channels did, and 13% of serious ones.
 
 ## The comparison
 
@@ -18,7 +25,7 @@ Measured on 22 December 2026. The question: which niche gives a brand-new channe
 
 | Niche | Serious channels that reached 80% | Likely range | Average share of goal | Main problem |
 |---|---|---|---|---|
-| **Underdog survival stories** | 16 of 48 (33%) | 23-45% | **57%** | Many look alike, so approval needs care |
+| **Underdog survival stories** (hand-checked) | 12 of 28 (43%) | 28-58% | **66%** | Many look alike, so approval needs care |
 | Police, FBI and crime cases | 35 of 111 (32%) | 25-39% | 48% | Needs other people's footage, about real people |
 | US politics * | 11 of 41 (27%) | 17-39% | 50% | YouTube does not pay for AI voices posing as experts on politics |
 | One state or home town | 24 of 114 (21%) | 15-28% | 39% | Slower, and few of them have paid features |
@@ -30,13 +37,15 @@ Measured on 22 December 2026. The question: which niche gives a brand-new channe
 | Countries on a world map * | 4 of 62 (6%) | 3-13% | 16% | Weak at turning viewers into subscribers |
 | War and history | 6 of 103 (6%) | 3-11% | 19% | Very crowded |
 
+Only the first row was checked by hand. Before that check it stood at 16 of 48 (33%), which is the figure to use when comparing it with the other rows, and it still comes out on top.
+
 The full table is in `data/niche_comparison_2026-12-22.csv` and the story channels are in `data/underdog_story_channels_2026-12-22.csv`.
 
 ## Three things that matter as much as the niche
 
 Counted over 4,794 channels, 8 to 24 days old, in every niche:
 
-1. **Length.** Videos of 25 to 40 minutes: 16% reached 80% of the target. Videos of 8 to 12 minutes: 3%. Under 8 minutes: about 1%. In the story niche, channels with videos under 18 minutes managed 1 in 16.
+1. **Length.** Videos of 25 to 40 minutes: 16% reached 80% of the target. Videos of 8 to 12 minutes: 3%. Under 8 minutes: about 1%. In the story niche, videos of 25 to 30 minutes did best (36% passed 10,000 views) and videos over 45 minutes did badly (6%).
 2. **Number of uploads.** 12 or more long videos: about 11%. Three or four: 2%. Part of this is that people who see success keep posting.
 3. **No Shorts.** Channels without Shorts: 10%. Channels that also posted Shorts: 1 to 4%. Time spent on Shorts does not count towards the hours either.
 
@@ -46,15 +55,17 @@ These are patterns, not proof of cause.
 
 - **Approval is a separate hurdle.** Among older story channels of this kind with 1,000+ subscribers, 3 of 41 (7%) show a Join button, which means YouTube has let them earn. The average over all niches is 9%. Many approved channels never show one, so read it as a comparison only. YouTube refuses "generic or repetitive" videos, and since July 2026 it names that as its own category ([Tubefilter](https://www.tubefilter.com/2026/07/13/youtube-inauthentic-content-monetization-policy-update/), [YouTube Help](https://support.google.com/youtube/answer/1311392?hl=en)). Titles such as "She Bought a Ruined Cabin for 50 Cents" already appear on dozens of channels.
 - **It may cool down.** Older channels of this kind get about 4,900 views on a typical recent video, and about a third still pass 10,000.
-- **The group was picked after looking at the data.** So it was tested on 27 serious story channels that were not in the first sample: 6 (22%) reached 80%. That test leans low, because the most visible winners had already been counted. The honest range is 1 in 5 to 1 in 2, with 1 in 3 as the best single guess.
+- **The group is small and was picked after looking at the data.** It was tested on 27 serious story channels that were not in the first sample (before the hand check): 6 (22%) reached 80%. That test leans low, because the most visible winners had already been counted. A fair planning number for a well-made channel is somewhere between 1 in 3 and 1 in 2.
 
 ## How to be one of the ones that make it
 
+- Start with someone who loses their home. Videos with "homeless", "kicked out" or "orphaned" in the title passed 10,000 views 41% of the time, those about an inheritance 31%.
 - Write original stories with their own characters and places. Take the feeling, never the title.
 - Say clearly that the stories are fiction.
 - Give the channel its own look, not the photo-like AI pictures everyone uses.
 - Your own voice, even on some of the videos, is the best protection at review.
 - One video a day of 25 to 35 minutes, no Shorts.
+- After five videos, stop and look. If none of them is climbing past a few thousand views, change the stories or the thumbnails before making more.
 
 ## How this was measured
 

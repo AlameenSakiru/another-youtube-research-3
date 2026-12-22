@@ -4,7 +4,7 @@ A YouTube channel ("Real Earth. One change. Press play.") and the studio that ma
 
 **Goal:** 1,000 subscribers and 4,000 watch hours, with the application in before 31 January 2027. From 1 February the hours double. Never promise it: about 1 in 100 steady uploaders gets 1,000 subscribers in 14 days, and no approval within 14 days was ever found. Facts and sources are in `reports/`.
 
-**Status, 22 December 2026: the niche is being chosen. Do not build or render any video until the owner has picked one.** Read `reports/Best niche for 14 days.md` first. It found that long underdog survival stories (25 to 45 minutes, about one a day, no Shorts) beat every other niche on the owner's goal of getting the numbers within 14 days, and that simulations, map videos, 12-minute videos and Shorts do poorly on it. The zombie video is a little over half rendered in `.cache/` and is paused, and so is the blackout simulation.
+**Status, 22 December 2026: the niche is being chosen. Do not build or render any video until the owner has picked one.** Read `reports/Best niche for 14 days.md` first. It found that long underdog survival stories (25 to 45 minutes, about one a day, no Shorts) beat every other niche on the owner's goal: 10 of 17 channels that did it fully reached 80% of the numbers in about three weeks, and that simulations, map videos, 12-minute videos and Shorts do poorly on it. The zombie video is a little over half rendered in `.cache/` and is paused, and so is the blackout simulation.
 
 ## Commands
 
