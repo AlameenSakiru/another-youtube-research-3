@@ -77,18 +77,14 @@ def seed_rng(s): np.random.seed(s)
 
 
 @njit(cache=True, fastmath=True)
-def eat(cell, st, home, hung, food, need, burn):
-    """Everyone eats: from the bag or the cupboard first, then from what the place has. Shared evenly when there is not enough."""
-    for c in range(len(need)): need[c] = 0.0
-    for i in range(len(cell)):
-        if st[i] and home[i] <= 0: need[cell[i]] += 1.0
+def eat(cell, st, home, hung, got, burn):
+    """Everyone eats: from the bag or the cupboard first, then their share of what can be fetched nearby (got: how much of a day's food that is)."""
     for i in range(len(cell)):
         if st[i] == 0: continue
         if home[i] > 0: home[i] = max(0.0, home[i] - 1.0); hung[i] = max(0.0, hung[i] - 2.0); continue
-        c = cell[i]; r = min(1.0, food[c] / need[c]) if need[c] > 0 else 0.0
+        r = got[cell[i]]
         if r >= .999: hung[i] = max(0.0, hung[i] - 2.0)
         else: hung[i] += (1.0 - r) * (burn if st[i] == 3 else 1.0)
-    for c in range(len(need)): food[c] = max(0.0, food[c] - need[c])
 
 
 @njit(cache=True, fastmath=True)
@@ -157,28 +153,31 @@ class World:
                     med=med.astype(f4), water=(p["tank"] + 2 + p["stored"] * (1 - .8 * flat) * rng.random(N) * 2).astype(f4), stay=rng.random(N) < p["stay"], nowalk=rng.random(N) < p["nowalk"], go=rng.uniform(1, 6, N).astype(f4), foot=np.clip(rng.normal(1, .25, N), .4, 1.6).astype(f4),
                     prog=np.zeros(N, f4), cause=np.zeros(N, np.uint8), died=np.full(N, 9999, np.int16), trav=np.zeros(N, f4))
 
-    def run(self, days=180, seed=0, on=None, doy0=0, events=0, daily=False, early=None, deep=0.0):
+    def run(self, days=180, seed=0, on=None, doy0=0, events=0, daily=False, early=None, deep=0.0, foods=None, food_step=3):
         """on: {"fuel": 30} switches one thing back on from day 30 (water, fuel, heat, medicine). events: room for that many recorded steps (for the pictures).
         early: (share, day): this share of the people packs the car and leaves on that day, whatever is in the cupboard. deep: this share drives on to places with years of food instead of stopping at the nearest."""
         p = self.p; R = self.R; on = on or {}; rng = np.random.default_rng(1000 + seed); seed_rng(int(seed) + 5); A = self.people(rng); N = len(A["cell"]); n = self.H * self.W; E = np.zeros((events, 3), np.float32); ne = 0; land = R["land"].ravel()
-        blur = lambda a: cv2.GaussianBlur(a.astype(np.float64), (0, 0), max(.8, p["haul"] / self.km * .7)) * R["land"]; fix = lambda a, s: a * (s / max(a.sum(), 1)); food = ((fix(blur(R["farm"]), R["farm"].sum()) + fix(blur(R["pop"]), R["pop"].sum() * p["shop"])) / PER).ravel(); food0 = food.copy()
-        here0 = np.bincount(A["cell"], minlength=n).astype(np.float64); need = np.zeros(n); used = np.zeros(n); cap = (R["lanes"] * p["road_cap"]).ravel(); room = np.maximum(here0, p["room"] * self.km ** 2 / PER) * 1.0; room[here0 > 0] = np.maximum(room[here0 > 0], here0[here0 > 0] * 1.5)
-        H = dict(alive=[], cause=[], moving=[], left=[], by_origin=[], hungry=[], here=[], walk=[]); hopc = hopf = None; ns = len(usa.states()) + 1; dry = np.zeros(n, np.bool_); allwet = np.ones(n, np.bool_); taps = R["taps"].ravel(); supplied = np.zeros(N, bool); A["early"] = rng.random(N) < early[0] if early else np.zeros(N, bool); A["deep"] = (rng.random(N) < deep).astype(np.uint8); aims = (p["aim"], p["deep"]) if deep > 0 else (p["aim"],); A["home0"], A["fuel0"], A["cell0"] = A["home"].copy(), A["fuel"].copy(), A["cell"].copy()
+        near = lambda a: cv2.GaussianBlur(a.reshape(self.H, self.W), (0, 0), p["haul"] / self.km * .7, borderType=cv2.BORDER_CONSTANT).ravel()      # what lies within reach of each cell
+        food = ((R["farm"] + R["pop"] * p["shop"]) / PER).ravel().astype(np.float64); food0 = food.copy()
+        here0 = np.bincount(A["cell"], minlength=n).astype(np.float64); used = np.zeros(n); cap = (R["lanes"] * p["road_cap"]).ravel(); room = np.maximum(here0, p["room"] * self.km ** 2 / PER) * 1.0; room[here0 > 0] = np.maximum(room[here0 > 0], here0[here0 > 0] * 1.5)
+        H = dict(alive=[], cause=[], moving=[], left=[], by_origin=[], hungry=[], here=[], walk=[], hung=[]); hopc = hopf = None; ns = len(usa.states()) + 1; dry = np.zeros(n, np.bool_); allwet = np.ones(n, np.bool_); taps = R["taps"].ravel(); supplied = np.zeros(N, bool); A["early"] = rng.random(N) < early[0] if early else np.zeros(N, bool); A["deep"] = (rng.random(N) < deep).astype(np.uint8); aims = (p["aim"], p["deep"]) if deep > 0 else (p["aim"],); A["home0"], A["fuel0"], A["cell0"] = A["home"].copy(), A["fuel"].copy(), A["cell"].copy()
         for day in range(days + 1):
             m = int(((doy0 + day) % 365) // 30.42); T = R["temp"][m].ravel(); wet = R["wet"][m].ravel(); treated = allwet if (on.get("water", 1e9) <= day or day < p["tank"]) else taps; st, c = A["st"], A["cell"]; al = st > 0
             here = np.bincount(c[al], minlength=n).astype(np.float64); H["alive"].append(int(al.sum())); H["cause"].append(np.bincount(A["cause"], minlength=6)); H["moving"].append(int((st >= 2).sum())); H["walk"].append(int((st == 3).sum())); H["left"].append(int((A["trav"][al] > 0).sum())); H["by_origin"].append(np.bincount(A["org"][al], minlength=ns)); H["hungry"].append(int((A["hung"][al] > 7).sum()))
-            if daily: H["here"].append(here.astype(np.uint16))
+            if daily: H["here"].append(here.astype(np.uint16)); H["hung"].append(np.minimum(A["hung"], 255).astype(np.uint8))
+            if foods is not None and day % food_step == 0: foods.append(food.reshape(self.H, self.W).astype(np.float32))
             if day == days: break
             k = (day - on.get("fuel", 1e9)) / p["ramp"]
             if k >= 0:                                       # trucks run again: within a week, whatever is stored anywhere reaches everybody
                 supplied |= rng.random(N) < (1.0 if k >= 1 else 1.3 / p["ramp"]); g = supplied & al; A["home"][g] = np.maximum(A["home"][g], 2); st[g & (st >= 2)] = 1; food *= max(0, 1 - g.sum() / max(food.sum(), 1))
-            eat(c, st, A["home"], A["hung"], food, need, p["burn"])
+            # shared evenly within reach: each place is asked for food in proportion to what it has, and gives what it can
+            ask = np.bincount(c[(st > 0) & (A["home"] <= 0)], minlength=n).astype(np.float64); reach = near(food); some = reach > 1e-6; want = near(np.where(some, ask / np.maximum(reach, 1e-6), 0)); got = np.where(some, near(food / np.maximum(want, 1)) / np.maximum(reach, 1e-6), 0); food = food * (1 - np.minimum(want, 1)); eat(c, st, A["home"], A["hung"], got, p["burn"])
             # who sets off
-            drink = wet | treated; bare = food < 4 * np.maximum(here, 1); go = (st == 1) & ~A["stay"] & (A["home"] <= A["go"]) & bare[c] | (st == 1) & ~drink[c] & (A["water"] <= A["go"] * .7) & ~(A["stay"] & (day % 3 > 0))
+            drink = wet | treated; reach = near(food); lasts = reach / np.maximum(near(here), .2); bare = lasts < 4; go = (st == 1) & ~A["stay"] & (A["home"] <= A["go"]) & bare[c] | (st == 1) & ~drink[c] & (A["water"] <= A["go"] * .7) & ~(A["stay"] & (day % 3 > 0))
             if early and day == early[1]: A["home"][A["early"]] = np.minimum(A["home"][A["early"]], 30); go |= A["early"] & (st == 1)      # what fits in the car: a month of food at most
             st[go & (A["fuel"] > 30)] = 2; st[go & (A["fuel"] <= 30) & ~A["nowalk"]] = 3
             if (st >= 2).any():
-                stop = np.stack([(food >= np.maximum(here, 1) * a) & (food > 3) & drink & land for a in aims])
+                stop = np.stack([(lasts >= a) & (reach > .5) & drink & land for a in aims])
                 if day % 2 == 0 or hopc is None: good = [np.flatnonzero(q & (here < room * .95)) for q in stop]; hopc, hopf = np.stack([next_hop(self.Gc, q) for q in good]), np.stack([next_hop(self.Gf, q) for q in good])
                 on_road = np.bincount(c[st >= 2], minlength=n); order = rng.permutation(np.flatnonzero(st >= 2)).astype(np.int64); ne = move(order, c, st, A["fuel"], A["hung"], A["last"], A["nowalk"], A["deep"], hopc, hopf, cap, used, A["prog"], A["foot"], self.km, p["walk"], self.W, max(1, int(p["drive"] / self.km)), float(day), stop, here - on_road, room, E, ne, A["trav"])
             risks(c, st, A["home"], A["hung"], A["last"], A["med"], A["water"], wet, treated, T, here0, here, float(day), p["sick"], p["crowd"], p["cold"], A["cause"], A["died"], on.get("heat", 1e9) <= day, on.get("medicine", 1e9) <= day)
