@@ -57,6 +57,21 @@ These are patterns, not proof of cause.
 - **It may cool down.** Older channels of this kind get about 4,900 views on a typical recent video, and about a third still pass 10,000.
 - **The group is small and was picked after looking at the data.** It was tested on 27 serious story channels that were not in the first sample (before the hand check): 6 (22%) reached 80%. That test leans low, because the most visible winners had already been counted. A fair planning number for a well-made channel is somewhere between 1 in 3 and 1 in 2.
 
+## How far it can go
+
+These are the ones that made it, found on 22 December 2026, so they show what is possible and not what is likely.
+
+| Channel | What happened |
+|---|---|
+| [The Rediscovered Inheritance](https://www.youtube.com/@TheRediscoveredInheritance) | From 586 to 7,880 subscribers in 26 days |
+| [Stories From Willow Creek](https://www.youtube.com/@StoriesFromWillowCreek) | From 7 to 7,310 subscribers in 47 days |
+| [Souls of the Frontier](https://www.youtube.com/@SoulsoftheFrontier) | From 1,860 to 17,400 subscribers in 60 days, with paid features on |
+| [Mustang Dust Cinema](https://www.youtube.com/@MustangDustCinema) | 71,800 subscribers after nine months |
+| [NetNarrator](https://www.youtube.com/@NetNarrator) (sci-fi stories) | 446,000 subscribers, an established channel |
+| [Lighthouse Horror](https://www.youtube.com/@LighthouseHorror) (horror stories) | 915,000 subscribers, an established channel |
+
+Variety seems to be what lasts. A typical recent video on Souls of the Frontier, whose stories differ from each other, gets about 250,000 views. The middle one of the 41 older channels of this kind gets about 4,900.
+
 ## How to be one of the ones that make it
 
 - Start with someone who loses their home. Videos with "homeless", "kicked out" or "orphaned" in the title passed 10,000 views 41% of the time, those about an inheritance 31%.
