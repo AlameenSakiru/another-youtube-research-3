@@ -26,12 +26,12 @@ About 45 minutes of clicking, plus waiting for verification. Do it in this order
 
 - [ ] Follow `episodes/001-zombie-outbreak/UPLOAD.md`: file, title, description, thumbnail, captions, end screen.
 - [ ] Upload as Private first. Wait until HD processing finishes and check the first 60 seconds on a phone.
-- [ ] Publish. Pin the comment.
-- [ ] When advanced features arrive: Studio > the video > Test & compare, add thumbnails B and C.
+- [ ] Publish. Post the first comment from the upload sheet. (Pinning it needs advanced features.)
+- [ ] When advanced features arrive: pin the comment, then Studio > the video > Test & compare, and add thumbnails B and C.
 
 ## Every upload after that
 
-- [ ] Private, check on a phone, publish, pin a comment that asks one question.
+- [ ] Private, check on a phone, publish, post a comment that asks one question.
 - [ ] End screen: "Best for viewer" plus the previous long video, plus Subscribe.
 - [ ] Every Short: set **Related video** to the long video it came from.
 - [ ] Reply to every comment for the first two weeks. Save the best "what if" ideas in `tracker.csv`.

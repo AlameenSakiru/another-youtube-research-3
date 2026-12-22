@@ -17,7 +17,7 @@ Channels found through the neutral relevance filter, first active 5 to 30 days a
 
 | Niche | Channels | 1,000+ subs | 4,000+ est. hours | Any video over 10,000 views | Subs per 1,000 views |
 |---|---|---|---|---|---|
-| Narrative simulation ("I simulated X on Earth") | 24 | 17% | 42% | 42% | 8.4 |
+| Narrative simulation ("I simulated 100 days of...") | 24 | 17% | 42% | 42% | 8.4 |
 | What-if / POV life | 17 | 29% | 65% | 65% | 2.3 |
 | Country documentary | 19 | 11% | 26% | 26% | 3.0 |
 | US state / hometown | 155 | 4% | 18% | 21% | 4.4 |
@@ -42,7 +42,17 @@ Channels found through the neutral relevance filter, first active 5 to 30 days a
 | Kentucky Unwritten | One state, long lists | 1,460 subscribers in 19 days |
 | Older "all 50 states battle" simulations | State against state | 4.4M and 4.2M views |
 
-**Read-across:** two things were working at once, simulation stories and US-state rankings, and I found no channel combining them on a real map. That gap is the channel concept (Earth Unpaused).
+**Read-across:** two things were working at once, simulation stories and US-state rankings, and very few channels combined simulations with a real map. That overlap is the channel concept (Earth Unpaused).
+
+**Correction (22 December):** an earlier version of this note said I found no channel doing this. The video feeds show three: Fool's Gold (an account from 2016; "I Simulated an Alien Invasion on Real Earth" 149,345 views, "I Made All 50 States Fight Until 1 Was Left" 138,613, "I Made All 197 Countries Fight Until 1 Was Left" 728,339), The Grey Tide (two months old; "I Simulated a Zombie Outbreak on the Real World Map (Part 1)" 1,455) and Contingency Britain (two weeks old; 137). All rows are in `data/simulation_videos_2026-12-22.csv`.
+
+**Titles of outbreak simulations** (85 videos at least 5 days old, channels under a year old, Sim Terminal left out, same file):
+
+| Title has | Videos | Median views | Over 10,000 views | Median without it |
+|---|---|---|---|---|
+| A time span ("100 Days", "10 Years") | 42 | 3,355 | 29% | 881 |
+| "One infected..." or one person | 10 | 3,244 | 30% | 977 |
+| A named place (ship, city, Hawaii) | 25 | 3,706 | 24% | 860 |
 
 ## 4. Limits
 

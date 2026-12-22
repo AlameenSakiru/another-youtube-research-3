@@ -58,7 +58,9 @@ void main(){
   c += g;
 #endif
 #ifdef COLD
-  if(line>0.0){ float d = abs(fz-0.5)/max(fwidth(fz),1e-4); c += ice*line*(exp(-d*d*0.18)*0.95 + exp(-d*d*0.004)*0.22)*smoothstep(0.3,0.8,us); }
+  if(line>0.0){ vec2 e = 3.0/vec2(textureSize(act,0));      // slope measured over a few cells, so the line keeps one width and flat areas do not speckle
+    vec2 gr = vec2(texture(act, su+vec2(e.x,0)).r-texture(act, su-vec2(e.x,0)).r, texture(act, su+vec2(0,e.y)).r-texture(act, su-vec2(0,e.y)).r)/(2.0*e);
+    float d = abs(fz-0.5)/max(1.15*length(vec2(dot(gr,dFdx(su)),dot(gr,dFdy(su)))),1e-4); c += ice*line*(exp(-d*d*0.18)*0.95 + exp(-d*d*0.004)*0.22)*smoothstep(0.3,0.8,us); }
 #endif
 #ifdef OVER
   { vec4 q = texture(over, uv); c = mix(c, q.rgb, q.a*overA); }

@@ -44,6 +44,8 @@ def build(region="l48"):
     sat = geo.sat_latlon(*ll, ppd); c = geo.warp(sat, "EPSG:4326", ll, crs, EXT, (W, H), "bilinear").transpose(1, 2, 0)
     dem, mb = geo.dem_merc(*ll, zz); z = geo.warp(dem, "EPSG:3857", mb, crs, EXT, (W, H), "bilinear")
     has = cv2.GaussianBlur((c.sum(-1) > 60).astype(np.float32), (0, 0), 1.0); land = has * (cv2.GaussianBlur((z > -8).astype(np.float32), (0, 0), 1.0) > .3)
+    q = c.astype(np.float32); wet = ((q[..., 2] > q[..., 0] * 1.3) & (usa_states_fine(W, H, region) == 0)).astype(np.float32)      # shallow sea next to land comes in square tiles: treat it as sea
+    land = land * (1 - cv2.GaussianBlur(cv2.morphologyEx(wet, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)), (0, 0), .8))
     sh = hillshade(z, PX, 9.0 if PX == 1000 else 2.6); col = grade(c); lum = .20 + 1.05 * sh
     # water: deep blue-black with a hint of the real sea floor
     depth = np.clip(-z / 5200, 0, 1)[..., None]; bath = hillshade(np.minimum(z, 0), PX, 5.0)[..., None]

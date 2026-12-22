@@ -19,7 +19,8 @@ Launch now. Late December is peak viewing season, January ad rates are irrelevan
 | 22-23 December | Create the channel and start ID or video verification (about 24 hours) |
 | Sunday 27 December and Sunday 3 January | Strongest publishing days inside the 14-day window |
 | About 5 January | Day 14 |
-| About 23 January | Sensible last day to reach the thresholds and still apply with a margin |
+| About 15 January | Safer target: leaves room for a slow counter and a slow AdSense link |
+| About 23 January | Last workable day to reach the thresholds, with no margin (3 days of counter lag plus 5 for AdSense) |
 | 31 January | Last day the 1,000 subscribers + 4,000 hours rule applies to new applicants |
 | 1 February | New applicants need 8,000 hours or 20M Shorts views. The 500-subscriber tier does not change |
 

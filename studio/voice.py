@@ -1,5 +1,7 @@
 """Narration. Two ways to use it:
-  1. Your own voice (best): record each line as episodes/<ep>/voice/<line id>.wav (or .m4a/.mp3) and it is used automatically.
+  1. Your own voice (best): put recordings in episodes/<ep>/voice/ and they are used automatically. SCRIPT.md in the episode folder has the lines and names.
+     One take per scene, read straight through: voice/<scene id>.m4a (wav, mp3, flac and ogg work too). It is cut into lines for you.
+     One line on its own, for example to replace a stumble: voice/<line id>.m4a. This always wins over the scene take.
   2. Built-in voice: Kokoro (Apache 2.0) with the channel's own blend, so it does not sound like everyone else's default voice.
 Lines are cached, so changing one sentence only re-records that sentence.
 """
@@ -47,14 +49,44 @@ def synth(text, speed=1.0, only_cached=False):
     return sf.read(p, dtype="float32")
 
 
+EXT = ("wav", "m4a", "mp3", "flac", "ogg")
+
+
+def _open(p):
+    """Any recording -> mono 24 kHz at an even level."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", "highpass=f=70,loudnorm=I=-20:TP=-3:LRA=9", "-ac", "1", "-ar", "24000", "-f", "wav", "-"], capture_output=True, check=True); return sf.read(io.BytesIO(r.stdout), dtype="float32")
+
+
+def quiet_ends(a, sr, pad=.05):
+    """Trim a real recording: speech is found against that room's own background noise."""
+    n = sr // 50; e = np.sqrt(np.array([(a[i:i + n] ** 2).mean() for i in range(0, max(1, len(a) - n), n)]) + 1e-12); k = np.flatnonzero(e > max(np.percentile(e, 8) * 3, e.max() * .04))
+    return a if not len(k) else a[max(0, int(k[0] * n - pad * sr)):int((k[-1] + 1) * n + 2.4 * pad * sr)]
+
+
+def find(ep, name): return next((q for e in EXT for q in [os.path.join(ep, "voice", f"{name}.{e}")] if os.path.exists(q)), None)
+
+
+def split_take(ep, sid, lines):
+    """voice/<scene id>.m4a, all lines read in order -> voice/split/<line id>.wav, cut between the words."""
+    import align
+    p = find(ep, sid)
+    if not p: return 0
+    d = os.path.join(ep, "voice", "split"); os.makedirs(d, exist_ok=True); L = [re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", "", l)).strip() for l in lines]; key = os.path.join(d, sid + ".txt"); want = f"{os.path.getmtime(p)}\n" + "\n".join(L)
+    if os.path.exists(key) and open(key).read() == want: return len(L)
+    a, sr = _open(p); W = align.words(" ".join(L), a, sr)
+    if W is None: raise SystemExit(f"{p}: the recording does not match the script. Read every line of scene '{sid}' once, in order. If you stumbled, record that line again on its own as {sid}_NN.")
+    k, at = 0, []
+    for l in L: n = len(l.split()); at.append((W[k][0], W[k + n - 1][1])); k += n
+    for i, (s0, e0) in enumerate(at):
+        lo = max(0, s0 - .4) if i == 0 else max(s0 - .4, (at[i - 1][1] + s0) / 2); hi = min(len(a) / sr, e0 + .5) if i == len(at) - 1 else min(e0 + .5, (e0 + at[i + 1][0]) / 2); sf.write(os.path.join(d, f"{sid}_{i:02d}.wav"), quiet_ends(a[int(lo * sr):int(hi * sr)], sr), sr)
+    open(key, "w").write(want); return len(L)
+
+
 def own(ep, lid):
     """The creator's own recording of this line, if there is one."""
-    for e in ("wav", "m4a", "mp3", "flac", "ogg"):
-        p = os.path.join(ep, "voice", f"{lid}.{e}")
-        if os.path.exists(p):
-            r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", "highpass=f=70,loudnorm=I=-20:TP=-3:LRA=9", "-ac", "1", "-ar", "24000", "-f", "wav", "-"], capture_output=True, check=True)
-            a, sr = sf.read(io.BytesIO(r.stdout), dtype="float32"); return trim(a, sr), sr
-    return None
+    p = find(ep, lid)
+    if p: a, sr = _open(p); return quiet_ends(a, sr), sr
+    p = os.path.join(ep, "voice", "split", lid + ".wav"); return sf.read(p, dtype="float32") if os.path.exists(p) and find(ep, lid.rsplit("_", 1)[0]) else None
 
 
 PACE, CAP = .93, 16.8                                             # base speed, and the most characters per second any line may reach

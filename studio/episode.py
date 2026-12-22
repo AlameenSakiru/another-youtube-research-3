@@ -5,6 +5,7 @@ An episode is a folder with episode.py that defines SCENES (narration lines + a 
     python studio/episode.py episodes/001-zombie-outbreak still 95   # one frame at 95 s, to check a shot
     python studio/episode.py episodes/001-zombie-outbreak audio      # narration + music + effects
     python studio/episode.py episodes/001-zombie-outbreak render     # all frames (parallel), then the final mp4 and captions
+    python studio/episode.py episodes/001-zombie-outbreak script     # SCRIPT.md: every line with its id, for recording your own voice
 A Short is a single script: python studio/episode.py episodes/001-zombie-outbreak/shorts/freeze-line.py voice
 """
 import os, sys, json, re, time, subprocess, importlib.util, math, zlib
@@ -57,6 +58,7 @@ def build_voice(m, workers=None, draft=False):
     from concurrent.futures import ProcessPoolExecutor
     import voice, soundfile as sf
     from scipy.signal import resample_poly; workers = workers or int(os.environ.get("WORKERS", os.cpu_count()))
+    own = sum(voice.split_take(m.DIR, s.id, s.lines) for s in m.SCENES); print(own, "lines from your own scene recordings") if own else None      # voice/<scene id>.m4a, if any
     jobs = [(m.DIR, f"{s.id}_{i:02d}", l, s.speed, draft) for s in m.SCENES for i, l in enumerate(s.lines)]
     with ProcessPoolExecutor(workers) as ex: D = dict(zip([j[1] for j in jobs], ex.map(_say, jobs)))
     t, tl = 0.0, []
@@ -73,6 +75,22 @@ def build_voice(m, workers=None, draft=False):
     sf.write(os.path.join(m.BUILD, "vo_raw.wav"), v, SR); voice.polish(os.path.join(m.BUILD, "vo_raw.wav"), os.path.join(m.BUILD, "vo.wav")); json.dump(tl, open(os.path.join(m.BUILD, "timeline.json"), "w"))
     words = sum(len(l.split()) for s in m.SCENES for l in s.lines); print(f"{len(jobs)} lines, {words} words, {t / 60:.1f} min ({words / t * 60:.0f} wpm), {sum(v[1] is None for v in D.values())} lines without word timing")
     return tl
+
+
+def clock(t): return f"{int(t // 60)}:{int(t % 60):02d}"
+
+
+def script(m, path):
+    """The lines with their ids, laid out for reading aloud into a phone."""
+    tl = timeline(m); rel = os.path.relpath(m.DIR, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); T = tl[-1]["start"] + tl[-1]["dur"]
+    o = [f"# Script: {m.META['title']}", "", f"{T / 60:.1f} minutes. This file is written by `python studio/episode.py {rel} script`, so change the words in the episode's code, not here.", "", "## Recording it in your own voice", "",
+         "1. Use a quiet room with soft furnishings, phone about a hand's width from your mouth, in a voice-memo app.", "2. Make **one recording per scene**. Read its lines in order, with a short pause between them.", f"3. Name each file after the scene, for example `{m.SCENES[0].id}.m4a`, and put it in `{rel}/voice/`.",
+         f"4. Stumbled? Record that line again on its own and name it after the line, for example `{m.SCENES[0].id}_01.m4a`.", "5. Run `voice`, `audio` and `render` again. Pictures re-time themselves to your reading. Scenes you skip keep the built-in voice, so record all of them.", ""]
+    for s, q in zip(m.SCENES, tl):
+        if s.lines: o += [f"## {s.id}  ({clock(q['start'])})", ""] + [f"`{s.id}_{i:02d}` {l}\n" for i, l in enumerate(s.lines)]
+    open(path, "w").write("\n".join(o).rstrip() + "\n"); up = os.path.join(m.DIR, "UPLOAD.md"); C = m.META.get("chapters", {})
+    if C and os.path.exists(up):                                         # keep the chapter times in the upload sheet in step with the cut
+        c = "\n".join(f"{clock(q['start'])} {C[q['id']]}" for q in tl if q["id"] in C); x = open(up).read(); open(up, "w").write(re.sub(r"(?s)(CHAPTERS\n).*?(?=\n\n)", lambda g: g.group(1) + c, x, count=1))
 
 
 def timeline(m): return json.load(open(os.path.join(m.BUILD, "timeline.json")))
@@ -102,8 +120,8 @@ def build_audio(m, workers=None):
             nm, *arg = name.split(":"); x = score.fx(nm, seed=zlib.crc32(f"{s.id}{ln}{off}".encode()) % 999, **({"d": float(arg[0])} if arg else {})) * 10 ** (db / 20); base = q["lines"][ln][0] if isinstance(ln, int) and q["lines"] else 0.0; i = int((q["start"] + base + off) * SR)
             if i < 0: x = x[-i:]; i = 0
             L = min(len(x), n - i); fx[i:i + L] += x[:max(0, L)] if L > 0 else 0
-    env = maximum_filter1d(np.abs(vo[::48]), 260); env = uniform_filter1d(np.clip(env / .10, 0, 1), 420); duck = np.repeat(1 - .62 * env, 48); duck = np.pad(duck, (0, max(0, n - len(duck))), mode="edge")[:n]      # about -8.5 dB under speech
-    mix = np.stack([vo, vo], 1) + mus * duck[:, None] + fx * .8; mix = np.tanh(mix * .95) / .95
+    env = maximum_filter1d(np.abs(vo[::48]), 260); env = uniform_filter1d(np.clip(env / .10, 0, 1), 420); env = np.repeat(env, 48); env = np.pad(env, (0, max(0, n - len(env))), mode="edge")[:n, None]      # 1 while someone is speaking
+    mix = np.stack([vo, vo], 1) + mus * (1 - .68 * env) + fx * .8 * (1 - .45 * env); mix = np.tanh(mix * .95) / .95                                      # music -10 dB and effects -5 dB under speech
     for nme, x in (("mix_raw", mix), ("music", mus + fx * .8)): sf.write(os.path.join(m.BUILD, nme + ".wav"), x, SR)
     p = subprocess.run(["ffmpeg", "-hide_banner", "-i", os.path.join(m.BUILD, "mix_raw.wav"), "-af", "loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr; j = json.loads(p[p.rindex("{"):p.rindex("}") + 1])
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(m.BUILD, "mix_raw.wav"), "-af", f"loudnorm=I=-14:TP=-1.2:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true",
@@ -162,6 +180,7 @@ if __name__ == "__main__":
     m = load(sys.argv[1]); cmd = sys.argv[2]
     if cmd == "voice": build_voice(m, draft=sys.argv[-1] == "draft")
     elif cmd == "audio": build_audio(m)
+    elif cmd == "script": script(m, os.path.join(m.DIR, "SCRIPT.md"))
     elif cmd == "still": print(still(m, float(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else os.path.join(m.BUILD, "still.jpg")))
     elif cmd == "work":                                                  # one render worker: takes the next unfinished chunk until none are left (optionally only some scenes)
         only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] != "all" else None; tl = timeline(m); C = [c for c in chunks(m) if (not only or m.SCENES[c[0]].id in only) and tl[c[0]].get("ready", True)]

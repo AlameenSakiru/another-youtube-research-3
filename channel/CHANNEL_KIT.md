@@ -18,7 +18,11 @@ Everything you paste into YouTube when you create the channel.
 
 **The promise in one sentence:** every video takes the real Earth (real people, terrain, roads, weather), changes one thing, and shows what happens.
 
-**Why this and not another niche:** two things were working at the same time for brand-new channels in December 2026, "I simulated..." stories and US-state rankings, and I found no channel combining them on a real map. The numbers are in the research report.
+**Why this and not another niche:** simulation stories were winning about twice as many subscribers per view as other new channels in December 2026, and subscribers are the hard part. Doing them on the real map is what sets this channel apart. It is also the least proven part: a few channels have tried it, one with big hits and two with flops. The research report has the numbers.
+
+## Titles that work here
+
+`I Simulated` + **a time span** + **what changed** + **a real place**. Among 85 outbreak simulations on small channels, titles with a time span had a median of 3,355 views against 881 for the rest, and titles naming a place 3,706 against 860. A pattern, not a guarantee.
 
 ## About text (paste as is)
 
@@ -46,7 +50,7 @@ Everything you paste into YouTube when you create the channel.
 | Comments | On, hold potentially inappropriate comments for review |
 | Made for kids | No |
 | Paid promotion | No, unless a sponsor paid you or gave you something |
-| Altered content question | **No** for these videos: the maps are clearly unrealistic animation. Answer **Yes** if you ever show a realistic scene, person or event that did not happen |
+| Altered content question | **No** for these videos: YouTube exempts clearly unrealistic animation. That is my reading of the rule, which does not mention synthetic narrators, so the voice is disclosed in every description. Answer **Yes** if you ever show a realistic scene, person or event that did not happen |
 
 ## Home tab layout
 
@@ -59,7 +63,7 @@ Everything you paste into YouTube when you create the channel.
 
 These come from YouTube's own monetization and spam policies. The report has the links.
 
-1. **Every video must be a different simulation.** New question, new structure, new music, new thumbnail layout. GeoHistories, a hand-drawn map channel with about 189,000 subscribers, was refused as "generic or repetitive"; every thumbnail was the same globe zooming to a different country.
+1. **Every video must be a different simulation.** New question, new structure, new music, new thumbnail layout. GeoHistories, a map channel with about 189,000 subscribers whose owner says every map was drawn by hand, was reportedly refused as "generic or repetitive". Every thumbnail was the same globe zooming to a different country.
 2. **Never write "No AI" or "human-made"** while the voice is synthetic or the script was AI-assisted. Say what is true: custom simulations, real data, synthetic narrator.
 3. **Your own voice is the best upgrade you can make.** Record the lines in `SCRIPT.md` and drop them in the episode's `voice/` folder. The studio uses them automatically.
 4. **No sub-for-sub, no bought views, no ads to reach the threshold.** Subscribers and hours gained through ads do not count.

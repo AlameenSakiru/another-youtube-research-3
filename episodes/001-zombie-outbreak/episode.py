@@ -1,4 +1,4 @@
-"""Episode 1: I Simulated a Zombie Outbreak on a Real Map of America.
+"""Episode 1: I Simulated 365 Days of a Zombie Apocalypse in All 50 States.
 
 Narration and shots. Every number spoken here is recomputed from the simulation logs by check_facts.py.
 """
@@ -8,7 +8,9 @@ from shots import *
 from episode import Scene
 from ranking import RANK_SCENES, RANK_MUSIC, tint
 R, J, JF = "hero_jan", "hero_jul", "hero_julfast"
-META = dict(title="I Simulated a Zombie Outbreak on a Real Map of America", seed=101, size=(1920, 1080), seg_crf=15)
+META = dict(title="I Simulated 365 Days of a Zombie Apocalypse in All 50 States", seed=101, size=(1920, 1080), seg_crf=15,
+            chapters=dict(open="One bite", layers="What's real, and the rules", zero="Day zero, Atlanta", fall="The South falls", line="The line they can't cross", thaw="Spring", hunger="What the zombies don't kill",
+                          july="Same outbreak, in July", thousand="1,000 outbreaks", rank_intro="All 50 states, ranked", top_WI="The top ten", learn="The one number that changes everything", end="Your state"))
 EAST = dict(x=1000, y=1480, w=1750, tilt=54, turn=-16)
 USA = dict(US, tilt=27); LOW = dict(x=60, y=1560, w=3500, tilt=47, turn=5)
 ATL = (-84.40, 33.75)
